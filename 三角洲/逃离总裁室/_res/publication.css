@@ -1,0 +1,120 @@
+#menu #rewards-slot{display:flex;align-items:center;gap:6px}
+#menu #menu-armory,#menu #menu-rewards{display:flex;align-items:center;gap:.4em;padding:.4em .7em;border:1px solid #ffcc7569;color:#ffdd98;background:#090e14b0;font-size:clamp(12px,.94vw,18px);line-height:1.25;margin:0;min-height:0;border-radius:0}
+#menu #menu-armory svg,#menu #menu-rewards svg{width:1.1em;height:1.1em}
+#menu #menu-armory:hover,#menu #menu-rewards:hover{background:#644528b9;border-color:#ffce77}
+#menu #menu-access{line-height:1.25;min-height:0;white-space:nowrap}
+#menu #menu-access:hover{text-decoration:underline}
+#menu .character-locked em{color:#ffdb95}
+#reward-info{font-size:13px;margin-top:14px;line-height:1.7;color:#ffe2a5}
+#armory #arm-equip:disabled{cursor:default}
+#access-screen,#milestone-screen{z-index:110}
+#access-screen .access-dialog,#milestone-screen .milestone-dialog{border-top:2px solid #ffce76;background:linear-gradient(130deg,#1b2935,#0b1119);border-radius:2px}
+#access-screen button,#milestone-screen button{border-radius:2px}
+#access-screen .primary,#milestone-screen .primary{background:linear-gradient(102deg,#ffdd94,#ffb642);color:#181208;font-weight:800}
+#access-screen .primary:disabled,#milestone-screen .primary:disabled{opacity:.46}
+#milestone-lead{overflow-wrap:anywhere}
+body:not(.touch-ui) #hud-access{font:12px 'Microsoft YaHei',sans-serif;line-height:1.2;min-height:0;padding:5px 7px}
+@media(max-height:670px) and (orientation:landscape),(max-width:920px) and (orientation:landscape){
+ #menu #menu-armory,#menu #menu-rewards{font-size:11px;padding:.36em .5em}
+ #menu #rewards-slot{gap:4px}
+ body:not(.touch-ui) #hud-access{font-size:10px;padding:4px}
+}
+@media(max-width:750px) and (orientation:landscape){
+ #menu #menu-armory svg,#menu #menu-rewards svg{display:none}
+ #menu .agents .cap{gap:5px}
+}
+@media(max-height:480px){
+ #access-screen .access-dialog{max-height:95dvh;overflow:auto;touch-action:pan-y}
+}
+@media(orientation:portrait){
+ #menu #menu-access{padding-block:4px}
+ #menu #menu-armory,#menu #menu-rewards{font-size:12px}
+ #reward-info{font-size:11px}
+}
+
+/* The host's safeArea already includes its own top controls. */
+body {
+ --inset-top:max(var(--toy-safe-top,0px),env(safe-area-inset-top,0px));
+ --inset-right:max(var(--toy-safe-right,0px),env(safe-area-inset-right,0px));
+ --inset-bottom:max(var(--toy-safe-bottom,0px),env(safe-area-inset-bottom,0px));
+ --inset-left:max(var(--toy-safe-left,0px),env(safe-area-inset-left,0px));
+ --safe-top:max(8px,var(--inset-top));--safe-bottom:max(8px,var(--inset-bottom));
+ --safe-right:max(10px,var(--inset-right));--safe-left:max(10px,var(--inset-left));
+}
+body.toy-app,body.touch-ui.toy-app {--host-top:var(--toy-safe-top,52px);--inset-top:max(var(--host-top),env(safe-area-inset-top,0px))}
+body #menu, body.touch-ui #menu {
+ padding-top:max(var(--inset-top),var(--lobby-top,3.5vh));
+ padding-bottom:max(var(--inset-bottom),var(--lobby-bottom,5.6vh));
+ padding-left:max(var(--edge),var(--inset-left));
+ padding-right:max(var(--edge),var(--inset-right));
+ scroll-padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
+}
+#access-screen,#milestone-screen,#pause-screen,#results {
+ padding:max(10px,var(--inset-top)) max(12px,var(--inset-right)) max(10px,var(--inset-bottom)) max(12px,var(--inset-left));
+ grid-template-rows:minmax(0,1fr);
+}
+#access-screen .access-dialog,#milestone-screen .milestone-dialog,#pause-screen .dialog,#results .dialog {
+ max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+body dialog:is(#guide,#armory,#music-dialog) {
+ inset:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
+ max-width:calc(100vw - var(--inset-left) - var(--inset-right) - 12px);
+ max-height:min(94dvh,calc(100dvh - var(--inset-top) - var(--inset-bottom) - 12px));
+}
+#nav-help {
+ display:grid;gap:6px;background:#09141f;border:1px solid #bb975750;
+ margin:4px 0 12px;padding:9px 12px;line-height:1.5;text-align:left;
+}
+#nav-help div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#nav-help input {
+ border:0;outline-color:#ffca74;background:transparent;color:#ffdc9c;
+ min-width:0;width:12.7em;font:600 15px/1.25 Consolas,monospace;letter-spacing:.045em;
+ user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;
+}
+#nav-help button{padding:5px 10px;min-height:34px;flex:none;white-space:nowrap;color:#ffe0a0;border:1px solid #a98a5b;background:#372f22;font-size:12px}
+#nav-help small{color:#c1d2df;font-size:12px}
+#nav-help{grid-column:1/-1;min-width:0}
+#nav-help input{max-width:100%;padding:0}
+@media(orientation:portrait) and (max-height:760px){
+ .access-dialog:has(#nav-help) :is(.access-emblem,.access-note,.access-lead){display:none}
+ .access-dialog:has(#nav-help) #access-message{margin:6px 0;min-height:0}
+ .access-dialog:has(#nav-help) .access-buttons{grid-template-columns:repeat(2,1fr);gap:6px}
+ .access-dialog:has(#nav-help) .access-buttons button{font-size:12px;padding:6px 2px}
+ .milestone-dialog:has(#nav-help) :is(.milestone-art,#milestone-perks){display:none}
+ .milestone-dialog:has(#nav-help) .milestone-copy h2{font-size:19px}
+ .milestone-dialog:has(#nav-help) #milestone-message{min-height:0;margin:6px 0}
+ #nav-help{padding:6px 7px}
+ #nav-help input{font-size:14px}
+ #nav-help button{padding:5px 6px}
+}
+@media(orientation:landscape) and (max-height:550px) {
+ #access-screen .access-dialog:has(#nav-help){gap:4px 10px;padding:6px 14px}
+ .access-dialog:has(#nav-help) :is(#access-meter,.access-lead,#access-title){display:none}
+ #access-screen #nav-help{grid-template-columns: minmax(220px, .95fr) 1.3fr;align-items:center;column-gap:14px}
+ .milestone-dialog:has(#nav-help) :is(#milestone-perks,#milestone-lead){display:none}
+ .milestone-dialog:has(#nav-help) .milestone-art{min-height:0}
+ .milestone-dialog:has(#nav-help) .milestone-buttons button{min-height:36px}
+ .milestone-dialog:has(#nav-help) .milestone-copy footer span{display:none}
+ .milestone-dialog:has(#nav-help) #triple-progress{margin-top:2px}
+}
+@media(orientation:portrait) {
+ body #menu {--lobby-top:2.4vh;--lobby-bottom:24px}
+}
+@media(orientation:landscape) and (max-height:560px) {
+ body #menu {--lobby-top:2.5vh;--lobby-bottom:3vh}
+ body #menu .brief{flex:1 0 auto;min-height:max-content;padding-block:1.6vh 2.1vh}
+ body #menu .directive{margin:1.5vh 0}
+ body #menu h1{margin-top:0;font-size:min(8.5vw,11.5vh)}
+ body #menu .left-intro{align-self:center}
+ body #menu .agents{align-self:center}
+ body #menu #menu-access{line-height:1.35;padding-block:4px}
+ body #menu .load-line{position:relative;top:auto;min-height:22px}
+ body #menu #jh-menu{position:relative;bottom:auto;margin-bottom:5px}
+ body #menu .scene-card{height:min(12vw,17vh);min-height:60px}
+ body #menu .subline{display:none}
+ body #menu .cap{margin-bottom:5px}
+ body #menu .brief{padding-block:1.4vh}
+ body #menu #start,body #menu #guide-open{height:clamp(34px,9vh,46px)}
+ #nav-help {padding:4px 8px;gap:3px;margin:3px 0 5px}
+ #nav-help small{font-size:10px}
+}

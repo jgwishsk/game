@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <!-- G17 手枪侧视示意（本地绘制，非原版素材） -->
+  <!-- 套筒 -->
+  <path d="M70 96 L360 96 L372 108 L372 132 L356 140 L84 140 L66 128 L66 108 Z" fill="#2b3033" stroke="#15181a" stroke-width="4"/>
+  <!-- 套筒防滑纹 -->
+  <g stroke="#171b1d" stroke-width="3">
+    <line x1="300" y1="100" x2="300" y2="136"/>
+    <line x1="314" y1="100" x2="314" y2="136"/>
+    <line x1="328" y1="100" x2="328" y2="136"/>
+    <line x1="342" y1="100" x2="342" y2="136"/>
+  </g>
+  <!-- 枪口 -->
+  <rect x="58" y="104" width="14" height="22" rx="3" fill="#1a1e20"/>
+  <circle cx="64" cy="115" r="6" fill="#0a0c0d"/>
+  <!-- 握把上方框架 -->
+  <path d="M84 140 L300 140 L292 168 L150 172 L138 150 Z" fill="#3a4145" stroke="#1c2123" stroke-width="4"/>
+  <!-- 扳机护圈 -->
+  <path d="M168 168 L236 168 L232 200 L180 200 Z" fill="#22282b" stroke="#161a1c" stroke-width="4"/>
+  <!-- 扳机 -->
+  <path d="M206 170 L200 194" stroke="#101314" stroke-width="6" stroke-linecap="round"/>
+  <!-- 握把 -->
+  <path d="M150 172 L292 168 L266 272 L178 272 Z" fill="#262c2f" stroke="#141718" stroke-width="4"/>
+  <!-- 握把纹理 -->
+  <g stroke="#1b2022" stroke-width="3">
+    <line x1="176" y1="196" x2="272" y2="194"/>
+    <line x1="172" y1="218" x2="268" y2="216"/>
+    <line x1="168" y1="240" x2="262" y2="238"/>
+  </g>
+  <!-- 扳机护圈下方皮卡汀尼/导轨 -->
+  <rect x="96" y="142" width="70" height="10" rx="2" fill="#202628"/>
+</svg>

@@ -1,0 +1,52 @@
+/* Combat-only layout. Menu, camera, reticle and touch sensitivity stay independent. */
+#m-status{white-space:pre-line;font-size:11px;line-height:1.6;color:#c8d8c8;margin:3px 0 10px}
+#m-mission-step{display:none}
+.touch-ui{--combat-top:max(var(--safe-top),var(--toy-safe-top,0px),var(--host-top,0px));--combat-left:max(var(--safe-left),var(--toy-safe-left,0px));--combat-right:max(var(--safe-right),var(--toy-safe-right,0px));--combat-bottom:max(var(--safe-bottom),var(--toy-safe-bottom,0px))}
+.touch-ui.toy-app{--host-top:52px}
+
+ .touch-ui .hud-top{top:var(--combat-top);left:var(--combat-left);right:var(--combat-right)}
+ .touch-ui #hud-input-settings,.touch-ui #hud-rewards,.touch-ui #fullscreen,.touch-ui #hud-access,.touch-ui #haul-panel,.touch-ui .upgrade-panel,.touch-ui #recovery-hint{display:none!important}
+ .touch-ui .hud-actions button{min-width:44px;min-height:44px;background:#0b201f55;border-color:#d7e9d350;border-radius:8px}
+ .touch-ui #mission-panel{left:var(--combat-left);top:var(--combat-top);width:min(300px,43vw);padding:3px 7px;gap:1px;background:linear-gradient(90deg,#0a201ca8,#0a201c35);border-left-width:2px;max-height:42px}
+ .touch-ui #mission-panel small{font-size:10px;line-height:13px}
+ .touch-ui #mission-panel b{font-size:10px;line-height:14px}
+ .touch-ui #mission-objective,.touch-ui #mission-progress,.touch-ui #mission-phase,.touch-ui #mission-tasks{display:none}
+ .touch-ui #m-mission-step{display:block;font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e6eecb}
+ .touch-ui #hp-panel{left:var(--combat-left);top:calc(var(--combat-top) + 34px);bottom:auto;transform:none;width:190px;display:flex;gap:9px;align-items:center;padding:2px 6px 4px;background:#0c211b65;border:0;min-height:22px}
+ .touch-ui #hp-panel>div:first-child,.touch-ui #hp-panel .armor-line{font-size:10px;margin:0;white-space:nowrap}
+ .touch-ui #hp-value{font-size:14px}.touch-ui #max-hp{font-size:9px}
+ .touch-ui #armor-value{font-size:10px}
+ .touch-ui #hp-panel .hp-track{position:absolute;bottom:0;left:0;width:100%;height:2px;margin:0}
+ .touch-ui #hp-panel #combat-hint{display:none}
+ .touch-ui .timer{top:var(--combat-top);left:50%;transform:translateX(-50%);min-width:0;width:auto;padding:3px 7px;background:#09211c55;border:0;border-radius:4px}
+ .touch-ui .timer>span{display:none}.touch-ui .timer>b{font-size:16px;letter-spacing:1px}
+ .touch-ui .bottom-left{left:50%;bottom:var(--combat-bottom);transform:translateX(-50%);width:auto;min-width:145px;padding:4px 8px;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 12px;background:#0d201c70;border-left:2px solid #edc17a}
+ .touch-ui .equipped{margin:0;line-height:1.2}.touch-ui #weapon-name{font-size:12px}
+ .touch-ui .ammo{gap:3px;justify-content:end;margin:0}.touch-ui .ammo>b{font-size:21px;line-height:1}.touch-ui .ammo>span{font-size:12px}
+ .touch-ui #reload-label{grid-column:1/-1;font-size:9px;line-height:12px}
+ .touch-ui .reload-track{grid-column:1/-1;height:2px;margin:0}
+ .touch-ui #notice{top:calc(var(--combat-top) + 25px);left:50%;transform:translateX(-50%);max-width:32vw;font-size:10px;line-height:1.45;padding:4px 7px;background:#0c241b80;border:0;pointer-events:none}
+ .touch-ui #action-meter{bottom:calc(var(--combat-bottom) + 78px);width:190px;padding-top:5px;background:#102b27ac}
+ .touch-ui #action-meter span{font-size:10px}.touch-ui #action-meter i{margin-top:6px}
+ .touch-ui #feedback{top:55%;font-size:12px;background:none;text-shadow:0 1px 3px #000}
+ .touch-ui #incoming{top:27%;font-size:12px;background:#651f1677}
+ .touch-ui .touch-button{background:#0c251f55!important;border:1px solid #e5f2d874!important;box-shadow:none!important;font-size:12px;text-shadow:0 1px 3px #000;min-width:44px;min-height:44px}
+ .touch-ui .touch-button[aria-pressed=true],.touch-ui .touch-button.pressed{background:#78925c88!important;border-color:#e9f4bc!important}
+ .touch-ui #m-fire{left:calc(var(--combat-left) + 10px);bottom:calc(var(--combat-bottom) + 56px);width:calc(66px * var(--touch-scale));height:calc(66px * var(--touch-scale))}
+ .touch-ui #m-fire>span{font-size:24px;line-height:1}.touch-ui #m-fire>b{font-size:12px}
+ .touch-ui #m-reload{left:calc(var(--combat-left) + 10px);bottom:var(--combat-bottom);width:calc(58px * var(--touch-scale));height:44px}
+ .touch-ui #m-cover{left:calc(var(--combat-left) + 101px);bottom:calc(var(--combat-bottom) + 5px);width:calc(50px * var(--touch-scale));height:calc(50px * var(--touch-scale))}
+ .touch-ui #m-scope{right:calc(var(--combat-right) + 10px);bottom:calc(var(--combat-bottom) + 56px);width:calc(60px * var(--touch-scale));height:calc(60px * var(--touch-scale))}
+ .touch-ui #m-recover{right:calc(var(--combat-right) + 98px);bottom:calc(var(--combat-bottom) + 4px);width:calc(52px * var(--touch-scale));height:48px}
+ .touch-ui #m-recover.available{background:#80612b88!important;border:2px solid #f8d284!important}
+ .touch-ui #m-tools{right:calc(var(--combat-right) + 10px);bottom:var(--combat-bottom);width:calc(58px * var(--touch-scale));height:44px}
+ .touch-ui #m-tools.upgrade-available:after{content:'↑';position:absolute;right:-3px;top:-4px;color:#ffe3a3;background:#695523;border-radius:50%;width:18px;height:18px;font-weight:bold}
+ .touch-ui #m-extract{top:var(--combat-top);right:calc(var(--combat-right) + 50px);bottom:auto;width:90px;height:44px;border-radius:8px!important;background:#4b623488!important;color:#ecffbd}
+ .touch-ui #m-cancel{bottom:calc(var(--combat-bottom) + 51px);width:110px;height:44px}
+ .touch-ui #touch-guide{bottom:calc(var(--combat-bottom) + 53px);font-size:9px;opacity:.8}
+ .touch-ui:has(#m-cancel:not([hidden])) #touch-guide{display:none}
+ .touch-ui.touch-claw #m-fire{top:calc(var(--combat-top) + 65px);bottom:auto;left:calc(var(--combat-left) + 10px)}
+ .touch-ui #mobile-tools{right:calc(var(--combat-right) + 78px);bottom:var(--combat-bottom);width:264px;max-height:calc(100dvh - var(--combat-top) - var(--combat-bottom));background:#10251ff5}
+ .touch-ui #mobile-tools #m-upgrade,.touch-ui #mobile-tools #m-extra{grid-column:1/-1}
+ .touch-ui #mobile-tools button{font-size:11px;min-height:44px}
+

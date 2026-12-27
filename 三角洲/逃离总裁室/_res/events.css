@@ -1,0 +1,58 @@
+#menu #event-open,#field-dialog button,#field-talk{font:inherit;min-height:0;line-height:1.4;border-radius:0;margin:0;letter-spacing:0}
+#menu #event-open{border:1px solid #f7c47d80;background:#1c1b19ba;color:#ffd896;padding:.31em .7em;font-size:clamp(12px,.96vw,17px)}
+#menu #event-open:hover{background:#674b29}
+#menu #event-open:before{content:'◇';font-size:1.1em;margin-right:.3em}
+#field-talk{position:absolute;top:calc(50% - 41px);left:2vw;z-index:25;border:1px solid #99edcb80;border-left:3px solid #7becbe;background:#102722e8;color:#a8f8d9;padding:10px 14px;cursor:pointer;font-weight:700;box-shadow:0 5px 15px #0004}
+body:not(.on-duty) #field-talk,body.paused #field-talk,body.touch-ui #event-live{display:none}
+#field-talk:hover{background:#21533f}
+#field-dialog{color-scheme:dark;color:#eef2f5;background:linear-gradient(115deg,#192731,#0a121b 90%);border:1px solid #516271;border-top:3px solid #ffce7d;width:min(820px,95vw);max-width:95vw;max-height:94dvh;box-sizing:border-box;overflow:hidden;margin:auto;padding:0;text-align:left;font:14px/1.6 "Microsoft YaHei",sans-serif}
+#field-dialog[open]{display:flex;flex-direction:column}
+#field-dialog::backdrop{background:#030710c9;backdrop-filter:blur(7px)}
+#field-dialog header,#field-dialog footer{display:flex;align-items:center;justify-content:space-between;padding:14px 23px;gap:10px;background:#09131d73;border-bottom:1px solid #fff2}
+#field-dialog h2{margin:0;letter-spacing:2px;font-size:22px}
+#field-dialog #field-close{font:25px/1 Arial;width:33px;height:33px;padding:0;border:1px solid #fff3;background:#14202a}
+#field-dialog .field-scroll{padding:15px 23px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#field-desc{font-size:14px;margin:0 0 15px;color:#d1dbe0}
+#field-feed{font-size:13px;margin:15px 0 1px;color:#ffda94}
+#field-list{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+#field-dialog button{border:1px solid #ffffff39;background:#14202d;color:inherit;cursor:pointer}
+#field-list button{position:relative;isolation:isolate;overflow:hidden;display:flex;text-align:left;align-items:center;justify-content:flex-start;padding:0 14px 0 0;gap:10px;background:linear-gradient(115deg,#43566177,#18253188);min-height:115px}
+#field-list .neutral{--hint:#83ebc4}
+#field-list .hostile{--hint:#ffa582;background:linear-gradient(115deg,#57342d99,#1c2730)}
+#field-list button:hover,#field-list button[aria-pressed=true],#field-dialog #field-close:hover{border-color:#ffcd80;background:#634c2c77}
+#field-list img{width:80px;height:115px;object-fit:contain;object-position:center bottom;flex:none;align-self:flex-end;filter:drop-shadow(1px 3px 6px #0005)}
+#field-list small{display:inline-block;font-size:11px;color:var(--hint);border:1px solid currentColor;padding:1px 4px;margin-right:8px;vertical-align:2px}
+#field-list b{font-size:17px}
+#field-list em{display:block;font-size:12px;color:#c1cbd3;font-style:normal;margin-top:7px;line-height:1.65}
+#field-list.field-inventory button{min-height:80px;padding-left:12px}
+#field-list.field-inventory img{width:56px;height:72px;object-position:center}
+#field-list.field-inventory strong{margin-left:auto;color:#ffcc7b;font-size:13px;white-space:nowrap}
+#field-list.field-inventory p{grid-column:1/-1;margin:0;padding:18px;background:#ffffff09;color:#ffc}
+#field-dialog footer{border-top:1px solid #fff2;border-bottom:0}
+#field-dialog footer button{padding:.62em 1.2em}
+#field-dialog #field-done{margin-left:auto;background:linear-gradient(110deg,#ffe09a,#ffbf62);color:#10191f;font-weight:800;border:0;min-width:128px}
+#armory .arm-items [aria-pressed=true] i{background:none;color:#ffcf85}
+#armory #arm-source{line-height:1.55}
+#menu #quick-loadout img{height:100%}
+body:not(.touch-ui) #rounds{max-width:none;width:90px}
+@media(orientation:portrait),(max-width:780px){
+ #menu .itinerary .cap>small{display:none}
+ #menu #event-open{padding:5px 7px;font-size:11px}
+ #menu #event-open:before{display:none}
+}
+body.touch-ui #field-talk{font-size:11px;left:1.5vw;top:25%;padding:6px 8px}
+@media(orientation:portrait){body.touch-ui #field-talk{top:15%;font-size:11px}}
+@media(max-width:710px),(max-height:520px){
+ #field-dialog header,#field-dialog footer{padding:6px 12px}
+ #field-dialog h2{font-size:17px}
+ #field-dialog .field-scroll{padding:8px 12px}
+ #field-dialog #field-desc,#field-dialog #field-feed{font-size:12px;margin:6px 0}
+ #field-dialog #field-list{gap:6px}
+ #field-list button{min-height:80px;padding:0 7px 0 0;gap:6px}
+ #field-list img{width:54px;height:83px}
+ #field-list b{font-size:14px}
+ #field-list em{font-size:11px;margin-top:4px;line-height:1.45}
+ #field-list small{font-size:10px}
+ #field-dialog footer button{padding:7px 13px;font-size:12px}
+}
+@media(max-width:610px){#field-list{grid-template-columns:1fr}}
