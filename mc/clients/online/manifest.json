@@ -1,0 +1,26 @@
+{
+  "parts": [
+    {
+      "name": "part1.txt",
+      "chars": 4500000,
+      "bytes": 4500000
+    },
+    {
+      "name": "part2.txt",
+      "chars": 4500000,
+      "bytes": 4500000
+    },
+    {
+      "name": "part3.txt",
+      "chars": 4500000,
+      "bytes": 4500000
+    },
+    {
+      "name": "part4.txt",
+      "chars": 1633433,
+      "bytes": 1633433
+    }
+  ],
+  "totalChars": 15133433,
+  "totalBytes": 15133433
+}
