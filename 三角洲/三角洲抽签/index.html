@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蚀金玫瑰 · 商城</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%23c9a03c'/></svg>">
+<style>
+:root{
+  --gold:#c9a03c;--gold2:#e8c060;--gold3:#f5d98a;
+  --txt:#d8dde3;--txt2:#8a95a3;--txt3:#5a6675;
+  --blue:#4a9eff;--purple:#b06ef0;
+  --green:#5ec98a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;width:100%;overflow:hidden;background:#000}
+body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--txt);letter-spacing:1px}
+
+.view{position:fixed;inset:0;display:none}
+.view.active{display:block}
+
+/* ============ 商城页面 ============ */
+#shop{z-index:1}
+#shop .shop-bg{
+  position:absolute;inset:0;
+  background:url("assets/bg.jpg") center/cover;
+}
+#shop .shop-bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.35),transparent 25%,transparent 60%,rgba(0,0,0,.55)),
+    linear-gradient(90deg,rgba(0,0,0,.5),transparent 45%);
+}
+
+/* 顶部栏 */
+.shop-top{
+  position:absolute;top:0;left:0;right:0;z-index:10;
+  display:flex;align-items:center;
+  padding:0 16px;height:52px;
+}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  color:var(--txt);font-size:18px;font-weight:600;
+  cursor:pointer;padding:6px 10px;
+}
+.back-btn:hover{color:var(--gold2)}
+.back-btn svg{width:22px;height:22px}
+
+.shop-tabs{
+  display:flex;flex:1;justify-content:center;gap:2px;
+}
+.shop-tab{
+  padding:7px 26px;font-size:13px;letter-spacing:3px;
+  color:var(--txt2);cursor:pointer;
+  background:rgba(15,20,28,.45);
+  border:1px solid rgba(255,255,255,.08);
+  transition:all .15s;
+}
+.shop-tab:hover{color:var(--txt)}
+.shop-tab.on{
+  color:var(--green);
+  background:rgba(15,30,22,.7);
+  border-color:var(--green);
+}
+
+.currency{
+  display:flex;align-items:center;gap:14px;
+  font-size:14px;font-weight:600;
+}
+.cur-item{display:flex;align-items:center;gap:5px;color:var(--txt)}
+.cur-item .cicon{
+  width:18px;height:18px;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;
+}
+.cicon.gold{background:linear-gradient(135deg,var(--gold3),#8a6a20);color:#1a1408}
+.cicon.diamond{background:linear-gradient(135deg,#9fd8ff,#3a78c0);color:#0a1a2e}
+.cicon.coin{background:linear-gradient(135deg,#e8e8e8,#888);color:#222}
+
+/* 左侧竖菜单 */
+.shop-left{
+  position:absolute;top:60px;left:0;bottom:0;z-index:8;
+  width:90px;
+  padding:14px 0;
+}
+.left-menu{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.lm-item{
+  width:78px;padding:10px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:11px;letter-spacing:1px;color:var(--txt2);
+  cursor:pointer;border-left:3px solid transparent;
+  transition:all .15s;
+}
+.lm-item:hover{color:var(--txt)}
+.lm-item.on{
+  color:var(--green);
+  border-left-color:var(--green);
+  background:linear-gradient(90deg,rgba(94,201,138,.15),transparent);
+}
+.lm-item svg{width:22px;height:22px}
+
+/* 左侧标题区 */
+.shop-hero{
+  position:absolute;left:110px;top:22%;z-index:6;
+  max-width:420px;
+}
+.shop-title{
+  font-size:64px;font-weight:900;letter-spacing:8px;line-height:1;
+  background:linear-gradient(180deg,#f5d98a,#c9a03c 50%,#8a6a20 85%,#e8c060);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
+}
+.shop-title-sub{
+  font-size:14px;letter-spacing:7px;color:var(--gold2);
+  margin-top:8px;opacity:.9;
+}
+.shop-rule{
+  margin-top:16px;font-size:12px;letter-spacing:1.5px;
+  color:var(--txt2);line-height:1.7;
+  background:rgba(0,0,0,.35);
+  padding:10px 14px;
+  border-left:2px solid rgba(201,160,60,.5);
+  max-width:380px;
+}
+.shop-rule b{color:var(--gold2)}
+.shop-actions{display:flex;gap:10px;margin-top:14px}
+.mini-btn{
+  padding:8px 22px;font-family:inherit;font-size:13px;font-weight:600;
+  letter-spacing:3px;cursor:pointer;
+  background:rgba(10,15,22,.7);border:1px solid var(--gold);
+  color:var(--gold2);display:flex;align-items:center;gap:6px;
+}
+.mini-btn:hover{background:rgba(201,160,60,.2)}
+.play-mini{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(10,15,22,.7);border:1px solid var(--gold);
+  color:var(--gold2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.play-mini:hover{background:rgba(201,160,60,.2)}
+
+/* 底部开启区 */
+.shop-bottom{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.ticket-count{
+  display:flex;align-items:center;gap:8px;
+  font-size:15px;color:var(--gold2);font-weight:600;
+}
+.ticket-box{
+  width:26px;height:20px;
+  background:linear-gradient(135deg,var(--gold3),#8a6a20);
+  border:1px solid var(--gold2);
+}
+.open-btn{
+  padding:14px 70px;
+  font-family:inherit;font-size:17px;font-weight:700;letter-spacing:8px;
+  cursor:pointer;
+  background:linear-gradient(180deg,rgba(20,28,20,.85),rgba(10,14,10,.9));
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  position:relative;
+  transition:all .15s;
+}
+.open-btn::before{
+  content:"";position:absolute;inset:3px;
+  border:1px solid rgba(201,160,60,.3);pointer-events:none;
+}
+.open-btn:hover{
+  background:linear-gradient(180deg,rgba(201,160,60,.3),rgba(20,28,20,.85));
+  box-shadow:0 0 28px rgba(201,160,60,.4);color:var(--gold3);
+}
+.open-btn:active{transform:scale(.98)}
+
+/* 配置入口（右下角小齿轮） */
+.cfg-entry{
+  position:absolute;right:16px;bottom:16px;z-index:11;
+  width:34px;height:34px;
+  background:rgba(10,15,22,.6);border:1px solid rgba(201,160,60,.3);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--gold2);
+}
+.cfg-entry:hover{background:rgba(201,160,60,.2);border-color:var(--gold)}
+.cfg-entry svg{width:18px;height:18px}
+.music-entry{
+  position:absolute;right:58px;bottom:16px;z-index:11;
+  width:34px;height:34px;
+  background:rgba(10,15,22,.6);border:1px solid rgba(201,160,60,.3);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--gold2);
+}
+.music-entry:hover{background:rgba(201,160,60,.2);border-color:var(--gold)}
+.music-entry svg{width:18px;height:18px}
+.music-entry.playing{color:var(--gold)}
+
+/* ============ CG视频 ============ */
+#cgView{z-index:50;background:#000}
+#cgVideo{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+#cgView .cg-skip{
+  position:absolute;bottom:24px;right:24px;
+  font-size:13px;letter-spacing:3px;color:rgba(255,255,255,.5);
+  cursor:pointer;padding:6px 14px;
+  background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);
+  opacity:0;transition:opacity .3s;
+}
+#cgView.show-skip .cg-skip{opacity:1}
+#cgView .cg-skip:hover{color:#fff}
+
+/* ============ 结果页 ============ */
+#result{z-index:40;background:linear-gradient(180deg,#0e1520,#070b12)}
+#result .r-bg-scene{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 60%,rgba(40,60,80,.35),transparent 70%),
+    radial-gradient(ellipse at 20% 80%,rgba(30,50,70,.2),transparent 50%);
+}
+/* 四角科技框 */
+.corner{position:absolute;width:34px;height:34px;opacity:.5}
+.corner::before,.corner::after{content:"";position:absolute;background:var(--txt2)}
+.corner::before{width:14px;height:1px}
+.corner::after{width:1px;height:14px}
+.corner.tl{top:60px;left:60px}
+.corner.tl::before{top:0;left:0}.corner.tl::after{top:0;left:0}
+.corner.tr{top:60px;right:60px}
+.corner.tr::before{top:0;right:0}.corner.tr::after{top:0;right:0}
+.corner.bl{bottom:60px;left:60px}
+.corner.bl::before{bottom:0;left:0}.corner.bl::after{bottom:0;left:0}
+.corner.br{bottom:60px;right:60px}
+.corner.br::before{bottom:0;right:0}.corner.br::after{bottom:0;right:0}
+
+/* 标题 */
+.r-header{
+  position:absolute;top:16%;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:18px;
+}
+.rh-deco{display:flex;align-items:center;gap:8px}
+.rh-line{width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--txt2))}
+.rh-line.r{background:linear-gradient(90deg,var(--txt2),transparent)}
+.rh-box{width:12px;height:12px;border:1px solid var(--txt2);position:relative}
+.rh-box::before{content:"";position:absolute;top:50%;left:50%;width:4px;height:4px;background:var(--txt2);transform:translate(-50%,-50%)}
+.r-title{
+  font-size:32px;font-weight:700;letter-spacing:12px;color:var(--txt);
+}
+
+/* 中心物品卡片 */
+.r-item{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;
+}
+.item-card{
+  width:180px;height:230px;
+  border:1px solid;
+  background:linear-gradient(180deg,rgba(20,28,40,.9),rgba(8,12,20,.95));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px;
+  opacity:0;transform:scale(.3) rotateY(90deg);
+}
+#result.reveal .item-card{
+  animation:itemPop .7s cubic-bezier(.3,1.5,.5,1) forwards;
+}
+@keyframes itemPop{
+  to{opacity:1;transform:scale(1) rotateY(0)}
+}
+.item-card.r-common{border-color:#4a5868;box-shadow:0 0 20px rgba(90,102,117,.3)}
+.item-card.r-rare{border-color:var(--blue);box-shadow:0 0 30px rgba(74,158,255,.45)}
+.item-card.r-epic{border-color:var(--purple);box-shadow:0 0 40px rgba(176,110,240,.55)}
+.item-card.r-legend{border-color:var(--gold);box-shadow:0 0 55px rgba(201,160,60,.7)}
+.item-tag{
+  font-size:11px;letter-spacing:3px;padding:2px 10px;
+  border:1px solid currentColor;margin-bottom:18px;
+}
+.item-card.r-common .item-tag{color:#8a95a3}
+.item-card.r-rare .item-tag{color:var(--blue)}
+.item-card.r-epic .item-tag{color:var(--purple)}
+.item-card.r-legend .item-tag{color:var(--gold2)}
+.item-name{
+  font-size:24px;font-weight:700;text-align:center;
+  word-break:break-all;line-height:1.3;
+}
+.item-card.r-legend .item-name{color:var(--gold3);text-shadow:0 0 14px rgba(201,160,60,.7)}
+.item-icon{
+  width:46px;height:46px;margin-bottom:14px;
+  border:1px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+}
+.item-card.r-common .item-icon{color:#8a95a3}
+.item-card.r-rare .item-icon{color:var(--blue)}
+.item-card.r-epic .item-icon{color:var(--purple)}
+.item-card.r-legend .item-icon{color:var(--gold2)}
+
+.r-skip-hint{
+  position:absolute;bottom:60px;left:0;right:0;
+  text-align:center;font-size:12px;letter-spacing:4px;color:var(--txt3);
+  opacity:0;
+}
+#result.reveal .r-skip-hint{animation:fadeIn .4s ease 1s forwards}
+@keyframes fadeIn{to{opacity:1}}
+
+/* 光芒 */
+.r-ray{
+  position:absolute;top:50%;left:50%;
+  width:600px;height:600px;
+  transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(232,192,96,.15) 20deg,transparent 40deg,transparent 90deg,rgba(232,192,96,.12) 110deg,transparent 130deg,transparent 180deg,rgba(232,192,96,.15) 200deg,transparent 220deg,transparent 270deg,rgba(232,192,96,.12) 290deg,transparent 310deg);
+  opacity:0;pointer-events:none;
+}
+#result.reveal .r-ray{
+  animation:raySpin 6s linear .5s forwards,rayIn .5s ease .5s forwards;
+}
+@keyframes raySpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes rayIn{to{opacity:1}}
+
+/* ============ 配置抽屉 ============ */
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:400px;z-index:100;
+  background:rgba(12,18,26,.97);border-left:1px solid var(--gold);
+  transform:translateX(100%);transition:transform .25s;
+  padding:28px 26px;overflow-y:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer h3{font-size:16px;letter-spacing:5px;color:var(--gold2);margin-bottom:4px}
+.drawer .dsub{font-size:11px;color:var(--txt3);letter-spacing:2px;margin-bottom:18px}
+.drawer label{display:block;font-size:12px;letter-spacing:3px;color:var(--txt2);margin:16px 0 8px}
+.drawer textarea{
+  width:100%;height:200px;
+  background:rgba(0,0,0,.5);border:1px solid #2a3a4d;
+  color:var(--txt);padding:12px;
+  font-family:Consolas,monospace;font-size:13px;
+  resize:vertical;outline:none;line-height:1.6;
+}
+.drawer textarea:focus{border-color:var(--gold)}
+.drawer input[type=number]{
+  width:100px;background:rgba(0,0,0,.5);border:1px solid #2a3a4d;
+  color:var(--txt);padding:8px 12px;font-size:14px;outline:none;font-family:inherit;
+}
+.drawer input:focus{border-color:var(--gold)}
+.check{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--txt2);margin-top:14px;cursor:pointer}
+.check input{accent-color:var(--gold);width:16px;height:16px}
+.drawer .btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dbtn{
+  padding:10px 24px;font-family:inherit;font-size:13px;font-weight:700;
+  letter-spacing:3px;cursor:pointer;
+  background:transparent;border:1px solid var(--gold);color:var(--gold2);
+}
+.dbtn:hover{background:rgba(201,160,60,.15)}
+.dbtn.solid{background:linear-gradient(180deg,var(--gold),#8a6a20);color:#1a1408}
+.hint{font-size:11px;color:var(--txt3);margin-top:6px;line-height:1.7}
+.gbox{
+  background:rgba(0,0,0,.4);border:1px solid #2a3a4d;
+  border-left:3px solid var(--gold);
+  padding:12px 16px;margin-bottom:10px;
+}
+.gbox .gt{font-size:12px;color:var(--gold2);letter-spacing:2px;margin-bottom:6px}
+.gbox .gm{font-size:13px;color:var(--txt);line-height:1.7}
+
+#toast{
+  position:fixed;bottom:50px;left:50%;transform:translateX(-50%);
+  background:rgba(12,18,26,.95);border:1px solid var(--gold);
+  color:var(--gold2);padding:12px 28px;font-size:13px;letter-spacing:3px;
+  z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;
+}
+#toast.show{opacity:1}
+
+@media (max-width:768px){
+  .shop-title{font-size:42px;letter-spacing:5px}
+  .shop-hero{left:16px;top:20%}
+  .shop-tabs{display:none}
+  .shop-left{display:none}
+  .open-btn{padding:12px 40px;font-size:14px;letter-spacing:5px}
+  .drawer{width:100%}
+  .corner{display:none}
+}
+/* 部署版：仅保留蚀金玫瑰奖池与曼德尔砖入口 */
+.shop-tab:not(.on){display:none!important}
+.lm-item:nth-child(1),.lm-item:nth-child(2),.lm-item:nth-child(4){display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ===== 商城视图 ===== -->
+<div class="view active" id="shop">
+  <div class="shop-bg"></div>
+  <div class="shop-top">
+    <div class="back-btn" onclick="toast('已在商城首页')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      商城
+    </div>
+    <div class="shop-tabs">
+      <div class="shop-tab" onclick="switchTab(this)">安魂</div>
+      <div class="shop-tab" onclick="switchTab(this)">狂怒</div>
+      <div class="shop-tab" onclick="switchTab(this)">夜莺戎卫</div>
+      <div class="shop-tab" onclick="switchTab(this)">水墨云图</div>
+      <div class="shop-tab on" onclick="switchTab(this)">蚀金玫瑰</div>
+    </div>
+    <div class="currency">
+      <div class="cur-item"><span class="cicon gold">券</span><span id="curGold">999999</span></div>
+      <div class="cur-item"><span class="cicon diamond">钻</span><span id="curDia">999999</span></div>
+      <div class="cur-item"><span class="cicon coin">币</span><span id="curCoin">999999</span></div>
+    </div>
+  </div>
+
+  <div class="shop-left">
+    <div class="left-menu">
+      <div class="lm-item" onclick="switchLeft(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2l-7 21l-4-9l-9-4z"/></svg>
+        热门推荐
+      </div>
+      <div class="lm-item on" onclick="switchLeft(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>
+        干员研究
+      </div>
+      <div class="lm-item" onclick="location.href='mandel.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="1"/><path d="M7 8V5a5 5 0 0 1 10 0v3"/></svg>
+        曼德尔砖
+      </div>
+      <div class="lm-item" onclick="switchLeft(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        特供
+      </div>
+    </div>
+  </div>
+
+  <div class="shop-hero">
+    <div class="shop-title">蚀金玫瑰</div>
+    <div class="shop-title-sub">荆棘之下藏秘事</div>
+    <div class="shop-rule">
+      获得<b>红狼外观·蚀金玫瑰</b>，将附赠当期奖池所有剩余奖励（奖励不会重复获得）。
+    </div>
+    <div class="shop-actions">
+      <div class="mini-btn" onclick="openDrawer('cfg')">奖池</div>
+      <div class="play-mini" onclick="startDraw()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="shop-bottom">
+    <div class="ticket-count"><span class="ticket-box"></span> 券 × 999999</div>
+    <button class="open-btn" onclick="startDraw()">开启 1 次</button>
+  </div>
+
+  <div class="music-entry" id="musicEntry" onclick="toggleMusic()" title="音乐开关">
+    <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    <svg id="icoOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+  </div>
+
+  <div class="cfg-entry" onclick="openDrawer('cfg')" title="配置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </div>
+</div>
+
+<!-- ===== CG视频视图 ===== -->
+<div class="view" id="cgView">
+  <video id="cgVideo" src="assets/cg.mp4" preload="auto" playsinline muted></video>
+  <audio id="bgm" src="assets/dawn.mp3" preload="auto"></audio>
+  <div class="cg-skip" onclick="skipCG()">跳过 &gt;</div>
+</div>
+
+<!-- ===== 结果视图 ===== -->
+<div class="view" id="result">
+  <div class="r-bg-scene"></div>
+  <div class="r-ray"></div>
+  <div class="corner tl"></div><div class="corner tr"></div>
+  <div class="corner bl"></div><div class="corner br"></div>
+
+  <div class="r-header">
+    <div class="rh-deco"><span class="rh-line"></span><span class="rh-box"></span></div>
+    <div class="r-title">获得物品</div>
+    <div class="rh-deco"><span class="rh-box"></span><span class="rh-line r"></span></div>
+  </div>
+
+  <div class="r-item">
+    <div class="item-card" id="itemCard">
+      <div class="item-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+      </div>
+      <div class="item-tag" id="itemTag">N</div>
+      <div class="item-name" id="itemName">—</div>
+    </div>
+  </div>
+
+  <div class="r-skip-hint">点击空白处返回</div>
+</div>
+
+<!-- ===== 配置抽屉 ===== -->
+<div class="drawer" id="cfgDrawer">
+  <h3>名单与设置</h3>
+  <div class="dsub">NAME LIST &amp; SETTINGS</div>
+  <label>粘贴名单（每行一个名字）</label>
+  <textarea id="nameInput" placeholder="张三&#10;李四&#10;王五&#10;……"></textarea>
+  <div class="hint">从 Excel / 记事本复制粘贴，每行一个名字。</div>
+  <label class="check" for="noRepeat">
+    <input type="checkbox" id="noRepeat" checked>
+    <span>不放回（抽过的不再出现）</span>
+  </label>
+  <div class="btn-row">
+    <div class="dbtn solid" onclick="saveList()">保存名单</div>
+    <div class="dbtn" onclick="loadDemo()">载入示例</div>
+    <div class="dbtn" onclick="resetPool()">重置进度</div>
+  </div>
+
+  <label style="margin-top:26px">随机分组 · 分成几组</label>
+  <div style="display:flex;gap:10px;align-items:center">
+    <input type="number" id="groupNum" value="4" min="2" max="30">
+    <div class="dbtn solid" onclick="doGroup()">开始分组</div>
+  </div>
+  <div id="groupsOut" style="margin-top:16px"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let pool=[];
+let remain=[];
+let pendingResult=null;
+
+function $(id){return document.getElementById(id)}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+/* ===== 音乐控制 ===== */
+let musicPlaying=false;      // 当前是否在播放
+const bgmEl=document.getElementById('bgm');
+bgmEl.loop=true;
+
+function setMusicIcon(on){
+  $('icoMuted').style.display=on?'none':'block';
+  $('icoOn').style.display=on?'block':'none';
+  $('musicEntry').classList.toggle('playing',on);
+}
+// 从开头播放（商城手动 / 抽奖都用）
+function startMusic(vol){
+  bgmEl.volume=vol||.5;
+  bgmEl.currentTime=0;
+  const p=bgmEl.play();
+  if(p&&p.catch){p.then(()=>{musicPlaying=true;setMusicIcon(true)}).catch(()=>{})}
+  else{musicPlaying=true;setMusicIcon(true)}
+}
+function stopMusic(){
+  bgmEl.pause();
+  musicPlaying=false;
+  setMusicIcon(false);
+}
+// 商城音乐开关
+function toggleMusic(){
+  if(musicPlaying){stopMusic()}
+  else{startMusic(.5)}
+}
+
+/* ===== 名单 ===== */
+function restore(){
+  try{
+    pool=JSON.parse(localStorage.getItem('sj_pool')||'[]');
+    remain=JSON.parse(localStorage.getItem('sj_remain')||'null')||[...pool];
+    $('noRepeat').checked=localStorage.getItem('sj_nr')!=='0';
+  }catch(e){pool=[];remain=[]}
+  $('nameInput').value=pool.join('\n');
+}
+function saveList(){
+  pool=$('nameInput').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  remain=[...pool];
+  persist();
+  toast('已保存 '+pool.length+' 个名字');
+  closeDrawer();
+}
+function persist(){
+  localStorage.setItem('sj_pool',JSON.stringify(pool));
+  localStorage.setItem('sj_remain',JSON.stringify(remain));
+  localStorage.setItem('sj_nr',$('noRepeat').checked?'1':'0');
+}
+function loadDemo(){
+  const d=['张三','李四','王五','赵六','钱七','孙八','周九','吴十','郑一','王二','冯三','陈四','褚五','卫六','蒋七','沈八','韩九','杨十'];
+  $('nameInput').value=d.join('\n');
+  saveList();
+}
+function resetPool(){
+  remain=[...pool];persist();toast('已重置');
+}
+
+/* ===== 抽卡流程 ===== */
+function startDraw(){
+  if(!pool.length){toast('请先在设置里粘贴名单');openDrawer();return}
+  const nr=$('noRepeat').checked;
+  let src=nr?[...remain]:[...pool];
+  if(nr&&!src.length){toast('已抽完，请重置');return}
+  const idx=Math.floor(Math.random()*src.length);
+  const name=src[idx];
+  if(nr){
+    src.splice(idx,1);
+    const ri=remain.indexOf(name);
+    if(ri>=0)remain.splice(ri,1);
+  }
+  persist();
+  pendingResult=name;
+  playCG();
+}
+
+function playCG(){
+  showView('cgView');
+  const v=$('cgVideo');
+  const cg=$('cgView');
+  v.currentTime=0;
+  v.muted=true;
+  // 播放CG视频（静音，音乐由主题曲播放）
+  const p=v.play();
+  if(p&&p.catch){p.catch(()=>{v.play()})}
+  // 抽奖强制触发音乐：从开头低沉慢慢推进
+  startMusic(.6);
+  // 2秒后显示跳过按钮
+  cg.classList.remove('show-skip');
+  setTimeout(()=>cg.classList.add('show-skip'),2000);
+  // 视频结束（音乐继续，结果页继续播放）
+  v.onended=()=>showResult();
+}
+function skipCG(){
+  const v=$('cgVideo');
+  v.pause();
+  // 跳过CG，音乐继续，进结果页
+  showResult();
+}
+
+function showResult(){
+  if(!pendingResult)return backToShop();
+  const name=pendingResult;
+  // 稀有度
+  const r=Math.random();
+  let cls,tag;
+  if(r<.6){cls='r-common';tag='N'}
+  else if(r<.85){cls='r-rare';tag='R'}
+  else if(r<.96){cls='r-epic';tag='SR'}
+  else{cls='r-legend';tag='SSR'}
+  const card=$('itemCard');
+  card.className='item-card '+cls;
+  $('itemTag').textContent=tag;
+  $('itemName').textContent=name;
+  showView('result');
+  const rview=$('result');
+  rview.classList.remove('reveal');
+  void rview.offsetWidth;
+  rview.classList.add('reveal');
+}
+
+function backToShop(){
+  pendingResult=null;
+  showView('shop');
+  // 结果展示完，音乐停止
+  stopMusic();
+}
+
+/* 结果页点击空白/卡片后返回 */
+document.addEventListener('click',e=>{
+  const r=$('result');
+  if(r.classList.contains('active') && r.classList.contains('reveal')){
+    // 点任何地方都返回（卡片出现1秒后）
+    if(!e.target.closest('.item-card')){
+      setTimeout(()=>{if(r.classList.contains('active'))backToShop()},100);
+    } else {
+      // 点卡片也返回
+      setTimeout(()=>{if(r.classList.contains('active'))backToShop()},200);
+    }
+  }
+});
+
+/* ===== 分组 ===== */
+function doGroup(){
+  if(pool.length<2){toast('名单太少');return}
+  const n=Math.min(parseInt($('groupNum').value)||4,pool.length);
+  const a=[...pool];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  const gs=Array.from({length:n},()=>[]);
+  a.forEach((nm,i)=>gs[i%n].push(n));
+  $('groupsOut').innerHTML=gs.map((g,i)=>
+    `<div class="gbox"><div class="gt">第 ${i+1} 组 · ${g.length}人</div><div class="gm">${g.map(esc).join('、')}</div></div>`
+  ).join('');
+}
+
+/* ===== 抽屉 ===== */
+function openDrawer(){
+  $('cfgDrawer').classList.add('open');
+}
+function closeDrawer(){
+  $('cfgDrawer').classList.remove('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.drawer')&&!e.target.closest('.cfg-entry')&&!e.target.closest('.mini-btn')&&!e.target.closest('.lm-item')){
+    closeDrawer();
+  }
+});
+
+/* ===== 顶部/左侧切换 ===== */
+function switchTab(el){
+  document.querySelectorAll('.shop-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  if(el.textContent!=='蚀金玫瑰')toast('当前仅配置了蚀金玫瑰奖池');
+}
+function switchLeft(el){
+  document.querySelectorAll('.lm-item').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+let toastTimer;
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+restore();
+setMusicIcon(false);
+</script>
+</body>
+</html>
