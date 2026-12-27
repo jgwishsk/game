@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正在加载 Minecraft 1.8.8…</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l13 7-13 7L3 10z' fill='%237cbb42'/%3E%3Cpath d='M3 10l13 7v12L3 22z' fill='%238a5a34'/%3E%3Cpath d='M29 10L16 17v12l13-7z' fill='%236e4527'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f1ec; --card:#ffffff; --ink:#262b23; --soft:#5d6459;
+  --line:#2b3127; --green:#5aa633; --green-d:#3c731f;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+  display:flex;align-items:center;justify-content:center;padding:20px;}
+.box{width:430px;max-width:100%;background:var(--card);border:2px solid var(--line);
+  border-radius:3px;box-shadow:5px 5px 0 var(--line);padding:30px 30px 26px;text-align:center;}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;}
+.logo h1{font-family:var(--mono);font-size:15px;letter-spacing:1.5px;}
+.stage{font-size:14px;font-weight:700;margin:6px 0 14px;}
+.bar{height:20px;border:2px solid var(--line);border-radius:2px;background:#ecebe3;
+  position:relative;overflow:hidden;margin:10px 0 8px;}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green);
+  transition:width .2s ease;}
+.pct{font-family:var(--mono);font-size:12.5px;color:var(--soft);}
+.hint{font-size:12.5px;color:var(--soft);margin-top:14px;line-height:1.7;}
+.err{display:none;margin-top:14px;background:#f7e3e0;border:1.5px solid #9a3a2e;border-radius:2px;
+  padding:10px 12px;font-size:12.5px;text-align:left;color:#7a2f24;line-height:1.7;word-break:break-all;}
+.err a{color:#9a3a2e;}
+a.back{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:12px;
+  color:var(--green-d);text-decoration:none;border-bottom:1px solid transparent;}
+a.back:hover{border-bottom-color:var(--green-d);}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 3l13 7-13 7L3 10z" fill="#7cbb42"/>
+      <path d="M3 10l13 7v12L3 22z" fill="#8a5a34"/>
+      <path d="M29 10L16 17v12l13-7z" fill="#6e4527"/>
+    </svg>
+    <h1>MINECRAFT 1.8.8</h1>
+  </div>
+  <div class="stage" id="stage">正在准备游戏资源…</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="pct" id="pct">0%</div>
+  <div class="hint">
+    在线版首次加载约 15 MB，浏览器会缓存，之后再开很快。<br>
+    请勿关闭本页面；出现游戏画面后即可全屏游玩。
+  </div>
+  <div class="err" id="err"></div>
+  <a class="back" href="../index.html">← 返回启动器</a>
+</div>
+<script>
+(function(){
+  "use strict";
+  /* 客户端被拆成 4 个文本分片（每个小于 Gitee 网页 10MB 限制），
+     这里依次下载、原样拼接、还原为单个 HTML 并在本页打开。 */
+  var PARTS = ["online/part1.txt","online/part2.txt","online/part3.txt","online/part4.txt"];
+  var stage = document.getElementById("stage");
+  var fill  = document.getElementById("fill");
+  var pct   = document.getElementById("pct");
+  var errBox= document.getElementById("err");
+
+  function fail(msg){
+    stage.textContent = "加载失败";
+    errBox.style.display = "block";
+    errBox.innerHTML = msg;
+  }
+  function setProgress(done){
+    var p = Math.round(done / PARTS.length * 100);
+    fill.style.width = p + "%";
+    pct.textContent = p + "%（" + done + "/" + PARTS.length + "）";
+  }
+
+  function start(){
+    var chain = Promise.resolve("");
+    PARTS.forEach(function(p, i){
+      chain = chain.then(function(html){
+        stage.textContent = "正在下载游戏资源 " + (i+1) + "/" + PARTS.length + "…";
+        return fetch(p, {cache:"force-cache"}).then(function(r){
+          if(!r.ok){ throw new Error("HTTP " + r.status + " " + p); }
+          return r.text().then(function(t){
+            setProgress(i+1);
+            return html + t;
+          });
+        });
+      });
+    });
+    chain.then(function(html){
+      stage.textContent = "正在组装客户端…";
+      if(html.indexOf("<!DOCTYPE html>") !== 0 && html.indexOf("<") !== 0){
+        throw new Error("组装结果异常：分片内容不完整");
+      }
+      var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      stage.textContent = "正在启动游戏…";
+      location.replace(url);
+    }).catch(function(e){
+      fail("资源加载失败：" + (e && e.message ? e.message : e) +
+        "<br>请检查网络后刷新页面重试；若反复失败，请直接使用本地文件夹双击 <b>index.html</b> 游玩（离线版无需联网）。");
+    });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
