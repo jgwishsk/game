@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lyc 我的世界网页版 · 浏览器免安装直接玩 Minecraft</title>
+<meta name="description" content="lyc 的我的世界网页版：浏览器直接玩 Minecraft 1.8.8，免安装 Java、不用启动器，含连锁挖矿；附 1.12.2 无尽贪婪/等价交换电脑版教程，以及 Radmin VPN 跨地区联机方法。">
+<meta name="keywords" content="lyc,我的世界网页版,我的世界浏览器版,我的世界在线玩,网页版Minecraft,Minecraft网页版,Eaglercraft,我的世界连锁挖矿,免安装我的世界,我的世界怎么联机,Radmin">
+<meta name="author" content="lyc">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l13 7-13 7L3 10z' fill='%237cbb42'/%3E%3Cpath d='M3 10l13 7v12L3 22z' fill='%238a5a34'/%3E%3Cpath d='M29 10L16 17v12l13-7z' fill='%236e4527'/%3E%3Cpath d='M16 3l13 7-13 7L3 10z' fill='none' stroke='%232b3127' stroke-width='1.6'/%3E%3Cpath d='M3 10l13 7v12L3 22z' fill='none' stroke='%232b3127' stroke-width='1.6'/%3E%3Cpath d='M29 10L16 17v12l13-7z' fill='none' stroke='%232b3127' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+/* ============ 基础变量 ============ */
+:root{
+  --bg:#f2f1ec;
+  --card:#ffffff;
+  --ink:#262b23;
+  --soft:#5d6459;
+  --line:#2b3127;
+  --green:#5aa633;
+  --green-d:#3c731f;
+  --stone:#7d8178;
+  --amber:#9a6412;
+  --amber-bg:#fbf2de;
+  --stone-bg:#f0f1ed;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+/* 在线托管平台注入的“豆包工作 AI 生成”水印角标，本页不需要，强制隐藏 */
+[data-custom-element*="watermark"],.watermark-root{display:none!important;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.6;
+  display:flex;
+  flex-direction:column;
+}
+a{color:var(--green-d);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover{border-bottom-color:var(--green-d);}
+button{font-family:var(--sans);}
+
+/* ============ 顶部栏 ============ */
+.topbar{
+  border-bottom:2px solid var(--line);
+  background:var(--card);
+}
+.topbar-inner{
+  max-width:980px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand svg{display:block;}
+.brand h1{
+  font-family:var(--mono);font-size:17px;font-weight:700;
+  letter-spacing:2px;
+}
+.brand .sub{font-size:12px;color:var(--soft);}
+.topmeta{font-size:12px;color:var(--soft);text-align:right;line-height:1.4;}
+
+/* ============ 布局 ============ */
+.wrap{
+  width:100%;max-width:980px;margin:0 auto;
+  padding:30px 20px 18px;flex:1;
+  display:flex;flex-direction:column;
+}
+.view{display:none;}
+.view.active{display:block;margin:auto 0;}
+
+/* ============ 版本卡片 ============ */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.card{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:3px;
+  box-shadow:5px 5px 0 var(--line);
+  padding:24px;
+  display:flex;flex-direction:column;
+  min-height:380px;
+}
+.card-head{display:flex;align-items:center;gap:11px;margin-bottom:10px;}
+.card-icon{
+  width:40px;height:40px;border:2px solid var(--line);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.card-a .card-icon{background:#e6f4d8;}
+.card-b .card-icon{background:var(--stone-bg);}
+.card-label{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;}
+.card-a .card-label{color:var(--green-d);}
+.card-b .card-label{color:var(--stone);}
+.card h2{font-size:19px;font-weight:700;}
+.card .ver{font-size:13px;color:var(--soft);margin-top:2px;}
+.tags{margin:14px 0 12px;}
+.tag{
+  display:inline-block;font-size:12px;color:var(--soft);
+  border:1.5px solid #b9bdb2;border-radius:2px;
+  padding:2px 8px;margin:0 6px 7px 0;background:#fafaf7;
+}
+.card-note{
+  font-size:13px;color:var(--soft);
+  border-left:3px solid #c9cbc2;padding-left:10px;margin:6px 0 14px;
+}
+.card-b .card-note{border-left-color:var(--amber);}
+.card-foot{margin-top:auto;}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;}
+.dot{width:10px;height:10px;display:inline-block;border:1.5px solid var(--line);}
+.dot-ok{background:var(--green);}
+.dot-no{background:#c9cbc2;}
+.dot-warn{background:var(--amber);}
+.mini{
+  margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;
+  font-size:12.5px;
+}
+
+/* ============ 按钮 ============ */
+.btn{
+  display:block;width:100%;text-align:center;
+  border:2px solid var(--line);border-radius:3px;
+  box-shadow:3px 3px 0 var(--line);
+  padding:12px 14px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:transform .05s ease,box-shadow .05s ease;
+  background:var(--green);color:#fff;
+}
+.btn:hover{filter:brightness(1.04);}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line);}
+.btn-secondary{background:#fff;color:var(--ink);}
+.btn-stone{background:var(--stone);color:#fff;}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-link{
+  display:inline-block;border:2px solid var(--line);border-radius:3px;
+  box-shadow:3px 3px 0 var(--line);background:#fff;color:var(--ink);
+  padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer;
+}
+.btn-link:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--line);}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none;}
+
+/* ============ 面板页 ============ */
+.panel{
+  max-width:780px;margin:0 auto;
+  background:var(--card);border:2px solid var(--line);
+  border-radius:3px;box-shadow:5px 5px 0 var(--line);
+  padding:28px 30px;
+}
+.back{font-family:var(--mono);font-size:12.5px;display:inline-block;margin-bottom:16px;}
+.panel h2{font-size:21px;margin-bottom:4px;}
+.panel .lead{font-size:13.5px;color:var(--soft);margin-bottom:20px;}
+.step{display:flex;gap:14px;margin:18px 0;align-items:flex-start;}
+.step-num{
+  flex:none;width:30px;height:30px;border:2px solid var(--line);border-radius:2px;
+  background:var(--green);color:#fff;font-family:var(--mono);font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.step-body{flex:1;}
+.step-body p{margin:4px 0;}
+.path{
+  font-family:var(--mono);font-size:12.5px;background:#ecebe3;
+  border:1.5px solid #c9cbc2;border-radius:2px;padding:2px 7px;
+  word-break:break-all;
+}
+.warn{
+  background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:2px;
+  padding:10px 13px;font-size:13.5px;margin:14px 0;
+}
+.radio-row{margin:8px 0;font-size:13.5px;}
+.radio-row input{margin-right:7px;}
+.panel-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;}
+.panel-actions .btn{width:auto;min-width:200px;}
+
+/* ============ 设置表格 ============ */
+table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px;}
+table th,table td{border:1.5px solid #c9cbc2;padding:8px 10px;text-align:left;vertical-align:top;}
+table th{background:#f0f1ed;font-family:var(--mono);font-size:12.5px;letter-spacing:.5px;}
+col.c1{width:32%;} col.c2{width:22%;} col.c3{width:46%;}
+.group-title{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:1.5px;
+  color:var(--soft);margin:20px 0 2px;
+}
+.check-row{display:flex;align-items:center;gap:9px;font-size:13.5px;margin-top:16px;}
+.check-row input{width:16px;height:16px;}
+
+/* ============ 版本B 说明 ============ */
+.why-list{margin:6px 0 6px 2px;}
+.why-list li{list-style:none;margin:10px 0;display:flex;gap:10px;align-items:flex-start;}
+.why-list svg{flex:none;margin-top:3px;}
+.alt-card{
+  border:2px solid var(--line);border-radius:3px;padding:16px 18px;margin:16px 0;
+  background:#fafaf7;
+}
+.alt-card h3{font-size:15.5px;margin-bottom:4px;}
+.alt-card p{font-size:13.5px;color:var(--soft);}
+.exp{
+  margin-top:18px;border-top:1.5px dashed #b9bdb2;padding-top:16px;
+}
+.exp label{font-size:13.5px;}
+#bLaunchWrap{display:none;margin-top:12px;}
+
+/* ============ 联机入口条 ============ */
+.lan-strip{
+  border:2px solid var(--line);border-radius:3px;
+  box-shadow:3px 3px 0 var(--line);background:var(--card);
+  margin-top:24px;padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.lan-strip .t{font-size:14.5px;font-weight:700;}
+.lan-strip .s{font-size:12.5px;color:var(--soft);margin-top:2px;}
+.lan-strip .btn-link{white-space:nowrap;}
+.net-table td:first-child{white-space:nowrap;}
+.net-table .mono{font-family:var(--mono);font-weight:700;word-break:break-all;}
+
+/* ============ 底部提示 ============ */
+.foot{
+  text-align:center;font-size:12.5px;color:var(--soft);
+  padding:10px 20px 26px;
+}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;border:2px solid #000;border-radius:3px;
+  padding:12px 18px;font-size:13.5px;max-width:90vw;
+  opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;
+  box-shadow:4px 4px 0 rgba(0,0,0,.35);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast a{color:#b8e09a;}
+
+/* ============ 密码门 ============ */
+#lock{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;}
+#lock.hidden{display:none;}
+.lock-box{width:330px;max-width:100%;background:#fff;border:2px solid var(--line);border-radius:3px;box-shadow:5px 5px 0 var(--line);padding:26px 28px;}
+.lock-logo{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.lock-logo h2{font-family:var(--mono);font-size:15px;letter-spacing:1.5px;}
+.lock-box p{font-size:12.5px;color:var(--soft);margin-bottom:4px;}
+.lock-box input{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:2px;font-size:15px;font-family:var(--mono);letter-spacing:2px;margin:12px 0;}
+.lock-box input:focus{outline:none;border-color:var(--green-d);}
+.lock-err{color:#9a3a2e;font-size:12.5px;min-height:18px;margin-top:8px;}
+#lock.shake .lock-box{animation:lockshake .28s;}
+@keyframes lockshake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+/* ============ 响应式 ============ */
+@media (max-width:760px){
+  .cards{grid-template-columns:1fr;}
+  .card{min-height:auto;}
+  .panel{padding:22px 18px;}
+  .topmeta{display:none;}
+  .brand h1{font-size:15px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 密码门 ===== -->
+<div id="lock">
+  <div class="lock-box">
+    <div class="lock-logo">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3l13 7-13 7L3 10z" fill="#7cbb42"/>
+        <path d="M3 10l13 7v12L3 22z" fill="#8a5a34"/>
+        <path d="M29 10L16 17v12l13-7z" fill="#6e4527"/>
+        <path d="M16 3l13 7-13 7L3 10z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+        <path d="M3 10l13 7v12L3 22z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+        <path d="M29 10L16 17v12l13-7z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+      </svg>
+      <h2>需要密码</h2>
+    </div>
+    <p>这是私人启动器，请输入密码后进入。</p>
+    <input id="lockInput" type="password" placeholder="请输入密码" autocomplete="off" maxlength="32" spellcheck="false">
+    <button class="btn" id="lockBtn" type="button">进入</button>
+    <div class="lock-err" id="lockErr"></div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var HASH = "af9ac685c5579770890fbd5ee75e14adedd2c589ad91c58a90f9a1176c0d1b2d";
+  var lock = document.getElementById("lock");
+  var inp  = document.getElementById("lockInput");
+  var btn  = document.getElementById("lockBtn");
+  var err  = document.getElementById("lockErr");
+  function toHex(buf){
+    var b = new Uint8Array(buf), out = "";
+    for(var i=0;i<b.length;i++){ out += ("0" + b[i].toString(16)).slice(-2); }
+    return out;
+  }
+  function tryUnlock(){
+    if(!window.crypto || !crypto.subtle){ err.textContent = "请使用 Chrome 或 Edge 浏览器打开"; return; }
+    var v = inp.value;
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function(h){
+      if(toHex(h) === HASH){
+        lock.classList.add("hidden");
+        setTimeout(function(){ lock.style.display = "none"; }, 200);
+      }else{
+        err.textContent = "密码错误，请重试";
+        lock.classList.add("shake");
+        inp.value = ""; inp.focus();
+        setTimeout(function(){ lock.classList.remove("shake"); }, 350);
+      }
+    }).catch(function(){ err.textContent = "当前浏览器不支持，请使用 Chrome / Edge"; });
+  }
+  btn.addEventListener("click", tryUnlock);
+  inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ tryUnlock(); } });
+  inp.focus();
+})();
+</script>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3l13 7-13 7L3 10z" fill="#7cbb42"/>
+        <path d="M3 10l13 7v12L3 22z" fill="#8a5a34"/>
+        <path d="M29 10L16 17v12l13-7z" fill="#6e4527"/>
+        <path d="M16 3l13 7-13 7L3 10z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+        <path d="M3 10l13 7v12L3 22z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+        <path d="M29 10L16 17v12l13-7z" fill="none" stroke="#2b3127" stroke-width="1.6"/>
+      </svg>
+      <div>
+        <h1>MINECRAFT 启动器</h1>
+        <div class="sub">本地离线 · 双击即玩</div>
+      </div>
+    </div>
+    <div class="topmeta">无需 Java · 无需安装启动器<br>建议使用 Chrome / Edge</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===== 视图：主页 ===== -->
+<section class="view" id="view-home">
+  <div class="cards">
+    <div class="card card-a">
+      <div class="card-head">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3c731f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6"/><path d="M3 21l4.5-1.5L20 7l-3-3L4.5 16.5 3 21z"/><path d="M14.5 3.5C11 5 6.5 8.5 4.5 16.5L17 4l-2.5-.5z"/></svg>
+        </div>
+        <div>
+          <div class="card-label">版本 A · 网页版（1.8.8）</div>
+          <h2>两个入口，任选其一</h2>
+        </div>
+      </div>
+      <div class="ver">EaglercraftX 官方 1.8.8 · 已默认简体中文 · 无光影、无材质包</div>
+      <div class="tags">
+        <span class="tag">无光影材质</span>
+        <span class="tag">单机存档存浏览器</span>
+        <span class="tag">4G 内存 / 核显可玩</span>
+      </div>
+      <div class="card-note">
+        <strong>原版（推荐）：</strong>纯 JavaScript 版，152MB，<strong>不需要 WebAssembly、不需要开任何浏览器开关</strong>，界面已汉化，老电脑新电脑都能跑。<br>
+        <strong>连锁挖矿版：</strong>已内置连锁挖矿模组，<strong>蹲下（按住 Shift）挖矿石 / 木头，一整列自动连锁破坏</strong>，默认开启。文件约 81MB，第一次打开加载慢一些。
+      </div>
+      <div class="card-foot">
+        <div class="status" id="aStatus"><span class="dot dot-ok"></span><span id="aStatusText">两个客户端均已打包，双击即玩</span></div>
+        <button class="btn" id="btnAFast">▶ 启动 原版（推荐）</button>
+        <button class="btn btn-secondary" id="btnAMod" style="margin-top:10px;">⛏ 启动 连锁挖矿版（含模组）</button>
+        <div class="mini">
+          <a href="#/lowperf" id="aLowperf">低配优化设置清单</a>
+          <a href="#/setup" id="aReinstall">文件损坏 / 重新下载</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-b">
+      <div class="card-head">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7d8178" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4"/><path d="M12 17.5v.1"/></svg>
+        </div>
+        <div>
+          <div class="card-label">版本 B · 电脑版（不是网页）</div>
+          <h2>1.12.2 模组版</h2>
+        </div>
+      </div>
+      <div class="ver">无尽贪婪 + 等价交换 + 连锁挖矿 + 幸运方块</div>
+      <div class="tags">
+        <span class="tag">Forge 模组</span>
+        <span class="tag">仅本机运行</span>
+        <span class="tag">已实测可玩</span>
+      </div>
+      <div class="card-note">这些大型模组只能在电脑 Java 版里运行，<strong>网页版永远做不了</strong>。你的电脑已经用 HMCL 装好并实测通过，打开桌面 HMCL 即可玩，具体见说明页。</div>
+      <div class="card-foot">
+        <div class="status" id="bStatus"><span class="dot dot-ok"></span><span id="bStatusText">本机已安装 · HMCL 启动</span></div>
+        <button class="btn btn-stone" id="btnB">查看怎么玩（点我）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lan-strip">
+    <div>
+      <div class="t">和朋友联机 · 不同地区不同网络也能一起玩</div>
+      <div class="s">用 Radmin VPN 组虚拟局域网，装好后朋友输入地址就能加入你的世界</div>
+    </div>
+    <a class="btn-link" href="#/lan">联机教程（网络名 / 密码 / 步骤）</a>
+  </div>
+</section>
+<section class="view" id="view-setup">
+  <div class="panel">
+    <a class="back" href="#/">← 返回启动页</a>
+    <h2>修复说明 · 版本 A（1.8.8）</h2>
+    <p class="lead">本启动器已自带离线客户端（clients\1.8.8.html，约 152 MB，纯 JavaScript 版），正常情况下无需任何操作，回到主页点“启动”即可。本页仅在文件损坏或被误删时用于修复。</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <p><strong>（仅在文件损坏时）重新下载官方离线客户端</strong></p>
+        <p>打开 Eaglercraft 官方站点，进入 <strong>1.8.8</strong> 页面，点“启动游戏”旁的齿轮，选择 <strong>离线下载 / Offline Download</strong>，得到一个离线 HTML 文件（约 152 MB）。</p>
+        <p style="margin-top:8px;">
+          <a class="btn-link" href="https://dev.eaglercraft.com/zh/play" target="_blank" rel="noopener">官方站点 dev.eaglercraft.com</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <p><strong>把文件放回 clients 文件夹</strong></p>
+        <p>将下载好的 HTML 文件移动到 <span class="path">clients</span> 文件夹，并<strong>重命名为 <span class="path">1.8.8.html</span></strong>。最终路径应为：</p>
+        <p><span class="path">Minecraft极简启动器\clients\1.8.8.html</span></p>
+        <div class="radio-row">
+          <label><input type="radio" name="aType" value="file" checked> 我下载的是<strong>单个 HTML 文件</strong>（官方离线版，推荐）</label>
+        </div>
+        <div class="radio-row">
+          <label><input type="radio" name="aType" value="folder"> 我下载的是<strong>压缩包 / 网页文件夹</strong>（已解压到 <span class="path">clients\1.8.8\</span>，里面是 index.html）</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <p><strong>确认并启动</strong></p>
+        <p>确认文件已放好后点下方按钮即可。第一次进游戏后，按低配优化清单调整一次视频设置，设置会自动保存在浏览器里，以后无需再调。</p>
+        <p style="margin-top:8px;"><a href="#/lowperf" class="btn-link">先看低配优化清单</a></p>
+      </div>
+    </div>
+
+    <div class="warn">
+      <strong>关于“连锁挖矿”：</strong>本启动器已提供带连锁挖矿的网页版（回到主页点“启动 连锁挖矿版”）。用法：进世界后按住 Shift 蹲下，用手或任何工具挖一下矿石或木头，相连的一整列会自动连锁破坏（最多 120 格，连锁范围：煤矿/铁矿/金矿/钻石/青金石/红石/绿宝石/石英矿 + 木头）。连锁挖矿版首次打开较慢（约 81MB），追求流畅就用极速版。
+    </div>
+
+    <div class="panel-actions">
+      <button class="btn" id="btnSetupDone">我已放好文件，确认启用</button>
+      <a class="btn-link" href="#/">返回主页</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：低配优化清单 ===== -->
+<section class="view" id="view-lowperf">
+  <div class="panel">
+    <a class="back" href="#/">← 返回启动页</a>
+    <h2>低配优化清单 · 1.8.8</h2>
+    <p class="lead">第一次进入游戏后，点主菜单的“选项 → 视频设置”，按下表逐项调整一次。设置自动保存在浏览器中，之后启动都有效。</p>
+
+    <div class="group-title">游戏内：视频设置（Options → Video Settings）</div>
+    <table>
+      <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead><tr><th>选项</th><th>设置为</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>渲染距离 Render Distance</td><td><strong>2–4 区块</strong></td><td>低优先保流畅，建议先用 2，流畅再逐步加到 4</td></tr>
+        <tr><td>最大帧率 Max Framerate</td><td><strong>60</strong></td><td>防止核显满载发热掉帧</td></tr>
+        <tr><td>图形 Graphics</td><td><strong>流畅 Fast</strong></td><td>关闭透明树叶等额外渲染</td></tr>
+        <tr><td>平滑光照 Smooth Lighting</td><td><strong>关 OFF</strong></td><td>明显减少光照计算</td></tr>
+        <tr><td>云 Clouds</td><td><strong>关 OFF</strong></td><td>减少天空渲染</td></tr>
+        <tr><td>粒子 Particles</td><td><strong>最少 Minimal</strong></td><td>减少粒子开销</td></tr>
+        <tr><td>视角摇晃 View Bobbing</td><td><strong>关 OFF</strong></td><td>个人偏好，不影响性能</td></tr>
+        <tr><td>语言 / 界面 GUI Scale</td><td>自动 / 2</td><td>核显分辨率不高时更清晰</td></tr>
+      </tbody>
+    </table>
+
+    <div class="group-title">浏览器与系统（一次性）</div>
+    <table>
+      <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead><tr><th>项目</th><th>设置为</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>浏览器</td><td>Chrome / Edge 64 位</td><td>对 WebGL 与 WASM 支持最好；不要用 IE 或老旧浏览器</td></tr>
+        <tr><td>硬件加速</td><td><strong>开启</strong></td><td>浏览器设置 → 系统 → 使用硬件加速模式，开启后重启浏览器</td></tr>
+        <tr><td>运行时 Runtime</td><td>纯 JavaScript（自带）</td><td>本启动器自带的是纯 JS 版，不依赖 WebAssembly，也不需要开任何实验性开关，只要浏览器支持 WebGL 就能玩；IE 内核不支持</td></tr>
+        <tr><td>关闭其他标签页</td><td>—</td><td>4G 内存机器建议只留游戏标签，按 F11 全屏游玩</td></tr>
+        <tr><td>光影 / 材质包</td><td><strong>一律不装</strong></td><td>本启动器默认纯净，请勿导入高清材质包或光影</td></tr>
+      </tbody>
+    </table>
+
+    <div class="check-row">
+      <input type="checkbox" id="optDone">
+      <label for="optDone">我已在游戏内按清单设置完成</label>
+    </div>
+
+    <div class="panel-actions">
+      <a class="btn" href="#/">返回启动页</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：版本B 说明 ===== -->
+<section class="view" id="view-b">
+  <div class="panel">
+    <a class="back" href="#/">← 返回启动页</a>
+    <h2>版本 B：1.12.2 模组只能玩电脑版（已装好）</h2>
+    <p class="lead">无尽贪婪、等价交换、幸运方块、连锁挖矿已经装在你的电脑上，用桌面的 HMCL 启动器玩，不经过浏览器。我已实测可以正常进入游戏（中文界面）。</p>
+
+    <div class="alt-card">
+      <h3>怎么启动（3 步）</h3>
+      <p><strong>1.</strong> 双击桌面图标 <span class="path">HMCL-3.15.2</span>（在 D:\mc 里，绿色的 HMCL 图标）。</p>
+      <p><strong>2.</strong> 在 HMCL 主界面上方的版本下拉框里选 <strong>1.12.2-Forge</strong>。</p>
+      <p><strong>3.</strong> 点右下角大大的 <strong>启动</strong> 按钮，第一次加载约 1–2 分钟，之后就是正常的 Minecraft。</p>
+    </div>
+
+    <div class="group-title">1.12.2-Forge 已装好的模组</div>
+    <table>
+      <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead><tr><th>版本</th><th>包含的模组</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>1.12.2-Forge</strong></td>
+          <td>无尽贪婪（Avaritia）、等价交换（ProjectE）、幸运方块、连锁挖矿（一键挖矿）、HEI 物品管理器</td>
+          <td>用 Java 8（HMCL 自动下载好了），内存分配 1.5G，已实测 13 个模组全部加载成功</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="warn">
+      <strong>重要：</strong>电脑版和网页版的存档不通用，账号也是本地离线账号（名字 lyc）。电脑版不能发网址给朋友玩，朋友要玩必须在他自己电脑上装。
+    </div>
+
+    <ul class="why-list">
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a6412" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <div><strong>为什么网页版不行？</strong>这些模组是 Java 写的 .jar，网页版（Eaglercraft）是 JavaScript/WASM 程序，没有 Forge 运行时，所有 .jar 模组都无法加载——就像安卓 APK 不能直接在苹果手机上运行。</div>
+      </li>
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a6412" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <div><strong>以后如果打不开</strong>：在 HMCL 里检查 设置 → Java，1.12.2 必须用 Java 8（不是 Java 17，之前就是这里崩过一次）；内存设置保持 3072MB 以内。</div>
+      </li>
+    </ul>
+
+    <div class="panel-actions">
+      <a class="btn" href="#/">返回主页</a>
+      <a class="btn-link" id="guideLink" href="Java版模组安装说明.html" target="_blank" rel="noopener">查看完整安装说明（备用）</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：局域网联机（Radmin VPN） ===== -->
+<section class="view" id="view-lan">
+  <div class="panel">
+    <a class="back" href="#/">← 返回启动页</a>
+    <h2>和朋友联机 · Radmin VPN</h2>
+    <p class="lead">不同地区、不同网络也能一起玩。原理：大家装同一个 <strong>Radmin VPN</strong>，加入同一个网络，电脑就像在同一个局域网里，然后房主在游戏里开放局域网，朋友输入地址加入。</p>
+
+    <div class="group-title">本网络信息（照着抄就行）</div>
+    <table class="net-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead><tr><th>项目</th><th>值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>网络名称</td><td><span class="mono">lycjgwishsk</span></td><td>加入网络时填的名字，<strong>全小写、中间没有空格</strong></td></tr>
+        <tr><td>网络密码</td><td><span class="mono">lyc666</span></td><td>加入网络时填的密码，<strong>没有空格</strong></td></tr>
+        <tr><td>房主 IPv4</td><td><span class="mono">26.208.12.186</span></td><td>你的电脑在虚拟网卡上的地址（加入网络后自动分配）</td></tr>
+        <tr><td>房主 IPv6</td><td><span class="mono">fdfd::1ad0:cba</span></td><td>备用地址，一般用 IPv4 就够了</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--soft);margin-top:6px;">注意：网络名称 ≠ IP 地址。网络名称是加入网络用的“名字”，IP 是加入后系统分给你电脑的“门牌号”。</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <p><strong>装 Radmin VPN（所有要一起玩的人都装）</strong></p>
+        <p>本文件夹自带官方安装包，双击安装；也可以去官网下载备用。</p>
+        <p class="radio-row" id="lanPkgRow">
+          <a class="btn-link" id="lanPkgLocal" href="Radmin_LAN_2.1.4952.2.exe">本文件夹自带安装包（双击安装）</a>
+          <a class="btn-link" id="lanPkgOnline" href="https://www.radmin-vpn.com/" target="_blank" rel="noopener">官网下载（备用）</a>
+        </p>
+        <p>装完桌面会出现 <span class="path">Radmin VPN</span> 图标，打开它。</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <p><strong>加入网络</strong></p>
+        <p>在 Radmin VPN 窗口里点 <strong>“加入网络”</strong>（Join Network），输入：</p>
+        <p>网络名称：<span class="path">lycjgwishsk</span>　密码：<span class="path">lyc666</span></p>
+        <p>点确定。左侧列表出现 <span class="path">lycjgwishsk</span> 网络就说明成功了。</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <p><strong>确认都进来了</strong></p>
+        <p>打开网络后，里面能看到每个成员的电脑图标和 <span class="mono">26.x.x.x</span> 的地址。<strong>必须所有人都出现在列表里</strong>，才能互相连接。</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <p><strong>房主开游戏并开放局域网</strong></p>
+        <p>房主双击 <span class="path">index.html</span> 打开网页版游戏 → 进世界 → 按 <span class="path">Esc</span> 暂停 → 点 <strong>“对局域网开放”</strong>（Open to LAN）。</p>
+        <p>页面会显示一个 <span class="path">ws://</span> 开头的地址，<strong>把这个地址发给朋友</strong>（形如 <span class="path">ws://26.208.12.186:端口</span>）。</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <p><strong>朋友加入</strong></p>
+        <p>朋友打开网页版游戏（<strong>必须和房主同一个版本</strong>，建议都用极速版）→ 主菜单点 <strong>“多人游戏”</strong> → <strong>添加服务器</strong> → 地址填房主发来的 <span class="path">ws://</span> 地址 → 加入，开玩。</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      <strong>两个提醒：</strong>① 网页版联机时，<strong>房主的游戏页面必须一直开着</strong>，关掉所有人都会被踢；② 4G 内存电脑联机建议房主开<strong>极速版</strong>（连锁挖矿版 81MB 加载慢、帧数低，联机容易卡）。
+    </div>
+
+    <div class="panel-actions">
+      <a class="btn" href="#/">返回主页</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  单机存档自动保存在浏览器本地（IndexedDB），清理浏览器数据会删除存档，请定期在游戏内导出备份。
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  /* ===== 本地状态（仅存浏览器 localStorage） ===== */
+  var KEY = {
+    aReady: 'mclauncher.a.ready',   // 版本A客户端是否已就位
+    aType:  'mclauncher.a.type',    // file=单文件HTML / folder=网页文件夹
+    bReady: 'mclauncher.b.ready',   // 实验性1.12.2入口是否启用
+    optDone:'mclauncher.opt.done'   // 低配清单是否已设置
+  };
+  function get(k,d){ var v=localStorage.getItem(k); return v===null?d:v; }
+  function set(k,v){ localStorage.setItem(k,v); }
+  function del(k){ localStorage.removeItem(k); }
+
+  var VIEWS = ['home','setup','lowperf','b','lan'];
+  function currentView(){
+    var h = (location.hash||'').replace(/^#\/?/, '');
+    return VIEWS.indexOf(h)>=0 ? h : 'home';
+  }
+  function isOnline(){
+    // 通过网站（公网托管）访问时，默认从同站 clients 目录加载完整客户端；
+    // 豆包托管（doubaoapps）单文件 20MB 限制，走在线客户端应用地址。
+    return location.protocol === 'http:' || location.protocol === 'https:';
+  }
+  function isDoubaoHost(){
+    return /doubao(apps|link)\.com/i.test(location.hostname);
+  }
+  /* ===== 在线托管地址（豆包托管用；其他公网托管直接读同站文件） ===== */
+  var CLIENT_URL = "https://4m984xk3yrp96.doubaoapps.com/app/app_17g1twq89ur";
+  var GUIDE_URL  = "https://4m984xk3yrp96.doubaoapps.com/app/app_17g1w54x6n3";
+  function aPath(){
+    if(isOnline()){
+      if(isDoubaoHost()){ return CLIENT_URL; }
+      // GitHub Pages 等单文件 100MB 限制的托管：走分片拼装版，避免上传 152MB 整文件
+      return 'clients/online.html';
+    }
+    return get(KEY.aType,'file')==='folder' ? 'clients/1.8.8/index.html' : 'clients/1.8.8.html';
+  }
+  /* 连锁挖矿版（81MB）：本地直接开整文件；公网托管走分片加载器；豆包托管不提供 */
+  function vPath(){
+    if(isOnline()){
+      if(isDoubaoHost()){ return null; }
+      return 'clients/veinminer-online.html';
+    }
+    return 'clients/1.8.8-veinminer.html';
+  }
+  /* 超大文件（Radmin 51MB 安装包）只有本地和不限单文件大小的 Netlify 能直接下 */
+  function canHostBigFiles(){
+    if(!isOnline()){ return true; }
+    return /\.netlify\.app$/i.test(location.hostname);
+  }
+
+  function isReadyA(){
+    // 客户端已随启动器打包（clients/1.8.8.html），默认就绪；用户手动标记为未就绪时才隐藏入口
+    return get(KEY.aReady,'1')==='1';
+  }
+  function renderHome(){
+    var txt = document.getElementById('aStatusText');
+    var modBtn = document.getElementById('btnAMod');
+    if(isDoubaoHost()){
+      txt.textContent = '原版已就绪（约152MB，首次稍慢）';
+      // 连锁挖矿版 81MB 超过豆包托管限制，仅本地文件夹/其他公网站提供
+      modBtn.disabled = true;
+      modBtn.textContent = '⛏ 连锁挖矿版（仅本地文件夹提供，在线版不含）';
+      modBtn.title = '连锁挖矿版有 81MB，无法放到该托管平台，下载完整文件夹后本地双击即可使用';
+    }else{
+      txt.textContent = isOnline() ? '两个客户端均已部署，点击即玩' : '两个客户端均已打包，双击即玩';
+      modBtn.disabled = false;
+    }
+  }
+
+  function render(){
+    var cur = currentView();
+    VIEWS.forEach(function(v){
+      document.getElementById('view-'+v).classList.toggle('active', v===cur);
+    });
+    renderHome();
+    // 只有本地文件夹和不限单文件大小的托管能直接提供 51MB 的 Radmin 安装包；
+    // 其他公网托管（豆包、EdgeOne）显示官网下载
+    var pkgLocal = document.getElementById('lanPkgLocal');
+    var pkgOnline = document.getElementById('lanPkgOnline');
+    if(pkgLocal && pkgOnline){
+      if(canHostBigFiles()){ pkgOnline.style.display = 'none'; }
+      else{ pkgLocal.style.display = 'none'; }
+    }
+    // 豆包托管下“查看完整安装说明”指向在线说明页；其他公网托管读同站文件
+    var gl = document.getElementById('guideLink');
+    if(gl && isDoubaoHost() && GUIDE_URL){ gl.href = GUIDE_URL; }
+    var t = get(KEY.aType,'file');
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="aType"]'), function(r){
+      r.checked = (r.value===t);
+    });
+    document.getElementById('optDone').checked = get(KEY.optDone,'0')==='1';
+    window.scrollTo(0,0);
+  }
+
+  var toastTimer = null;
+  function toast(html){
+    var t = document.getElementById('toast');
+    t.innerHTML = html;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 7000);
+  }
+
+  function launch(path, name){
+    var w = null;
+    try{ w = window.open(path, '_blank'); }catch(e){ w = null; }
+    if(!w){
+      toast('浏览器拦截了新窗口，请直接打开：<a href="'+path+'" target="_blank" rel="noopener">启动 '+name+'</a>');
+    }
+  }
+
+  /* ===== 事件绑定 ===== */
+  document.getElementById('btnAFast').addEventListener('click', function(){
+    launch(aPath(), 'Minecraft 1.8.8 原版');
+  });
+  document.getElementById('btnAMod').addEventListener('click', function(){
+    if(this.disabled) return;
+    var p = vPath();
+    if(p){ launch(p, 'Minecraft 1.8.8 连锁挖矿版'); }
+  });
+  document.getElementById('btnB').addEventListener('click', function(){
+    location.hash = '#/b';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="aType"]'), function(r){
+    r.addEventListener('change', function(){ set(KEY.aType, r.value); });
+  });
+  document.getElementById('btnSetupDone').addEventListener('click', function(){
+    var checked = document.querySelector('input[name="aType"]:checked');
+    set(KEY.aType, checked ? checked.value : 'file');
+    set(KEY.aReady, '1');
+    location.hash = '#/';
+    render();
+    toast('已启用。点击“启动 极速版”即可开始游戏。');
+  });
+  document.getElementById('optDone').addEventListener('change', function(){
+    set(KEY.optDone, this.checked ? '1' : '0');
+  });
+
+  window.addEventListener('hashchange', render);
+  render();
+})();
+</script>
+</body>
+</html>
