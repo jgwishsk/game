@@ -1,0 +1,276 @@
+<!doctype html><html lang="zh-CN"><head><base href="_res/"><script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=67596158249984;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script><script>/* 本地离线镜像：去掉外链跳转 */</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111a1b"><title>逃离总裁室 · 嘉豪抖枪版 · Bilibili Toy</title><meta name="description" content="单人搜打撤。突破行政楼的五道封锁，带着核心货箱撤离。"><link rel="stylesheet" href="style.css?v=18"><link rel="stylesheet" href="campaign.css?v=18"><link rel="stylesheet" href="touch.css?v=18"><link rel="stylesheet" href="music.css?v=18"><link rel="stylesheet" href="mobile-hud.css?v=18"><link rel="stylesheet" href="portrait.css?v=18"><link rel="stylesheet" href="access.css?v=18"><link rel="stylesheet" href="milestones.css?v=18"><link rel="stylesheet" href="escape.css?v=18"><link rel="stylesheet" href="arsenal.css?v=18"><link rel="stylesheet" href="events.css?v=18"><link rel="stylesheet" href="jiahao.css?v=18"><link rel="stylesheet" href="publication.css?v=18"><style>body.threat-now #notice{visibility:hidden}#field-dialog{max-height:calc(96dvh - var(--inset-top,0px) - var(--inset-bottom,0px));inset:var(--inset-top,0px) var(--inset-right,0px) var(--inset-bottom,0px) var(--inset-left,0px)}#field-dialog .field-scroll{min-height:0;overflow-y:auto}#guide .guide-keys b{color:#ffce79}</style></head>
+<body><canvas id="game" aria-label="逃离总裁室战斗场景"></canvas><div class="vignette"></div>
+<main id="menu" aria-label="行动大厅">
+ <div class="wall"><img id="stage-wall" alt=""><div class="shading"></div><div class="embers" aria-hidden="true"></div></div>
+ <header class="menu-top"><base href="_res/">
+  <div class="insignia"><svg viewBox="0 0 56 50" aria-hidden="true"><path fill="currentColor" d="M28 0 55 47 43 47 28 21 20 35 32 35 39 47 1 47Z"/><path fill="#fff" d="M28 25 32 32 24 32Z"/></svg><strong>三角洲</strong><i></i><span>嘉豪抖枪版</span></div>
+ </header>
+ <div class="brief">
+  <div class="left-intro">
+   <div class="coordinates"><span></span>航天基地 <em> / </em> 行政楼</div>
+   <h1 aria-label="逃离总裁室"><span>逃离</span><b>总裁室</b></h1>
+   <div class="subline">ESCAPE FROM THE EXECUTIVE OFFICE<i></i></div>
+   <div class="directive"><div class="brief-title"><span>行动 <b id="op-chapter">01</b></span><strong id="op-location">总裁室</strong></div><p id="selected-note"></p></div>
+   <div class="launch"><button id="start" disabled>载入中</button><button id="guide-open" title="玩法说明">玩法说明</button></div>
+   <div class="load-line"><span id="load-status">正在准备行动场景…</span></div>
+  </div>
+  <section class="agents">
+   <div class="cap"><span>出战干员</span><i></i><div id="rewards-slot"><button id="menu-armory">军械库</button></div></div>
+   <div id="character-grid"></div><div id="quick-loadout"></div>
+  </section>
+ </div>
+ <section class="itinerary">
+  <div class="cap"><span>撤离路线</span><i></i><button id="event-open">特殊事件</button><div id="repeat-slot"></div><small>已完成 <b id="cleared-count">00</b><em> / 05</em></small></div>
+  <div id="scene-grid"></div>
+ </section>
+ <dialog id="guide">
+  <header><base href="_res/"><h2>行动指南</h2><button id="guide-close" aria-label="关闭">×</button></header>
+  <ol>
+   <li><b>架枪拦截</b><p>固定视角，等待敌人走出掩体。优先击倒金色 ◆ 目标。观察头顶的开火倒计时，及时掩护。</p></li>
+   <li><b>无人机回收</b><p>准星对准掉落的菱形，按 F 或点「回收」。任务物品自动收取，普通物品要点选装包。搜包时战斗仍在继续。</p></li>
+   <li><b>携带物资撤离</b><p>完成目标后点「立即撤离」，掩护等待 6 秒。生命耗尽时本局物资会存入基地背包，按 X 可回基地出售。</p></li>
+  </ol>
+  <div class="guide-keys"><p><b>敌方技能</b>　抬手时击倒干员可以打断。瞄准炸弹、空中的燃烧弹或电箭开枪，每次成功拦截获得 8 嘉豪值。</p><p>威龙的炸弹延时起爆，乌鲁鲁的火焰持续 3 段，露娜的电箭放电 2 次。点按空格躲进掩体，手机点「掩护」，再按一次探头。</p><p>普通难度每局可紧急止血一次。生命垂危时躲进掩体恢复，挑战难度不提供止血保护。</p><p>每击倒一名敌人恢复少量生命，生命与护甲已加厚；武器、射速和换弹规则照常生效。</p><p>15 杀可领 AWP，30 杀可领全属性福利。点击「奖励」查看进度。</p><p>V 抖枪　抖完 2.5 秒内开枪击败敌人，有额外嘉豪值。点嘉豪值查看奖励。</p><p>左键射击　右键点按开镜　空格点按掩护　R 换弹　U 军械库</p><p>按住连射　军械库买枪换枪　T 特殊事件　G 交谈</p><p>F 回收　E 背包　H 医疗　J 修甲　2 手机　Esc 暂停</p><p>干员技能　Q 投掷（磁吸炸弹 / 燃烧弹 / 电箭 / 手雷 / 无人机）</p></div>
+  <p class="pad-hint">触屏可划动瞄准，按住开火。背包、手机和技能在「更多」里。</p>
+ </dialog>
+</main>
+
+<div id="hud" hidden>
+ <div class="hud-top"><div class="scene-info"><span class="eyebrow">OFFICE ESCAPE</span><b id="scene-name"></b><span id="phase-label">安静观察</span></div><div class="timer"><span>行动用时</span><b id="timer">00:00</b></div><div class="hud-actions"><button id="event-live">事件 T</button><button id="fullscreen" title="进入全屏">全屏</button><button id="pause" title="暂停（Esc）">暂停 <kbd>Esc</kbd></button></div></div>
+ <div class="score"><span>本局得分</span><b id="score">0</b><small><span id="kills">0</span> 击倒 <em> / </em> <span id="heads">0</span> 爆头</small></div>
+ <div id="notice" role="status" aria-live="polite"></div><div id="feedback" aria-live="polite"></div>
+ <div id="hp-panel"><div>生命 <b id="hp-value">240</b><span id="max-hp">/ 240</span></div><div class="armor-line">护甲 <b id="armor-value">0 / 60</b></div><div class="hp-track"><i id="hp-fill"></i></div><small id="combat-hint">点按空格升起掩护</small></div>
+ <div class="upgrade-panel"><span>自由换枪</span><button id="upgrade">U 换枪</button><small id="weapon-lineup">R93 · M700 · SR-25 · AWM</small></div>
+ <div id="skills" hidden><button id="skill-q"><kbd>Q</kbd><span>巡飞弹</span><b id="q-state">就绪</b></button><button id="skill-e"><kbd>E</kbd><span>速凝掩体</span><b id="e-state">就绪</b></button></div>
+ <div class="bottom-left"><div class="equipped"><b id="weapon-name">R93</b> <span id="weapon-kind">基础栓动</span></div><div class="ammo"><b id="ammo">05</b><span id="ammo-max">/ 05</span><div id="rounds"></div></div><div id="reload-label">等待目标离开掩体</div><div class="reload-track"><i id="reload-progress"></i></div><small id="weapon-source" class="asset-note">持枪：实机截图 · 本地录音</small></div>
+ <div class="controls"><span><kbd>右键</kbd> 点按开镜</span><span><kbd>R</kbd> 换弹</span><span><kbd>空格</kbd> 点按掩护</span><span><kbd>1</kbd> 武器</span><span><kbd>2</kbd> 手机</span><span><kbd>F</kbd> 回收</span><span><kbd>E</kbd> 背包</span></div>
+ <button id="phone-toggle" class="phone-shortcut"><span>▣</span> 摸鱼一下 <kbd>2</kbd></button>
+</div>
+<section id="phone" hidden aria-label="手持手机短视频"><div class="hand"></div><div class="phone-shell"><div class="phone-speaker"></div><div class="phone-status"><span>蹲点专用</span><span>▰ 100%</span></div><div class="phone-tabs"><span>关注</span><b>推荐</b><button id="phone-close" aria-label="收起手机">×</button></div>
+ <div id="phone-content"><video id="local-video" muted loop playsinline hidden></video><div id="placeholder"><div class="clip-grain"></div><span id="clip-side"></span><div id="clip-emoji"></div><b id="clip-line"></b><div class="clip-sub">本地摸鱼频道 · 循环播放</div></div><div class="clip-copy"><span id="clip-author"></span><h2 id="clip-title"></h2><p id="clip-caption"></p><small id="clip-tag"></small></div><button id="like" aria-label="喜欢这条视频">♡<small id="like-count">99+</small></button></div>
+ <div class="feed-bottom"><button id="prev-clip" aria-label="上一条">上一条</button><span id="clip-index">1 / 3</span><button id="next-clip" aria-label="下一条">下一条</button></div><div class="phone-hint">上下滚动切换 · 按 1 或 2 收起</div><div class="phone-home"></div></div></section>
+<section id="pause-screen" class="overlay" hidden><div class="dialog"><div class="eyebrow">TAKE A BREATH</div><h2>暂停行动</h2><p id="pause-reason">行动计时与战斗已暂停。</p><button id="resume" class="primary">继续游戏</button><button id="resume-full">重新全屏</button><div class="dialog-row"><button id="restart-pause">重新开始</button><button id="return-menu">场景选择</button></div><label class="volume">音效音量<input id="volume" type="range" min="0" max="100" value="45"><output id="volume-value">45%</output></label><label class="debug-setting" hidden><input id="debug-toggle" type="checkbox">显示路线、掩体及命中区域</label></div></section>
+<div id="damage-overlay"><b id="incoming">▼ 正面来弹</b></div>
+<section id="results" class="overlay" hidden><div class="dialog result-dialog"><div class="eyebrow">MISSION REPORT</div><h2 id="result-title">本次行动结束</h2><p id="result-comment"></p><div class="result-score"><span>总得分</span><b id="total-score">0</b></div><div id="result-stats"></div><button id="restart-result" class="primary">重新出击本章</button><button id="result-menu">返回场景选择</button></div></section>
+<div id="orientation">横屏蹲点，视野更好<br><small>竖屏也能直接游玩</small></div>
+<script src="core.js?v=18"></script><script src="config.js?v=18"></script><script src="scenes/escape.js?v=18"></script><script src="assets/operators/data.js?v=18"></script><script src="assets/operators/motion.js?v=18"></script><script src="assets/operators/operators.js?v=18"></script><script src="assets/enemy/soldier.js?v=18"></script><script src="assets/weapon/sight.js?v=18"></script><script src="assets/weapon/rifle.js?v=18"></script><script src="assets/audio/sound.js?v=18"></script><script src="assets/phone/feed.js?v=18"></script><script src="combat.js?v=18"></script><script src="loot-data.js?v=18"></script><script src="campaign-config.js?v=18"></script><script src="campaign-model.js?v=18"></script><script src="cases.js?v=18"></script><script src="campaign.js?v=18"></script><script src="toy-bridge.js?v=18"></script><script src="navigation.js?v=18"></script><script src="access-model.js?v=18"></script><script src="sheets.js?v=18"></script><script src="poses.js?v=18"></script><script src="fx.js?v=18"></script><script src="game.js?v=18"></script><script src="access.js?v=18"></script><script src="milestones.js?v=18"></script><script src="jiahao.js?v=18"></script><script src="arsenal.js?v=18"></script><script src="touch.js?v=18"></script><script src="assets/audio/bgm/playlist.js?v=18"></script><script src="music.js?v=18"></script><script src="lobby.js?v=18"></script><script src="events.js?v=18"></script><script src="threats.js?v=18"></script><script src="operators-df.js?v=18"></script></body></html>
