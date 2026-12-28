@@ -1,5 +1,5 @@
 /* 逃离总裁室 离线缓存：首次访问后缓存素材，之后打开免重复下载 */
-const CACHE = 'exec-toy-cache-v20';
+const CACHE = 'exec-toy-cache-v21';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', event => {
