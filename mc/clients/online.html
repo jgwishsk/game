@@ -95,21 +95,20 @@ a.back:hover{border-bottom-color:var(--green-d);}
     function attempt(){
       if(idx >= SOURCES.length){ return Promise.reject(new Error("\u7ebf\u8def\u5168\u90e8\u5931\u8d25\uff1a" + name)); }
       var base = SOURCES[idx++] || DIR;
-      return new Promise(function(resolve, reject){
-        var last = 0, x = new XMLHttpRequest();
-        x.open("GET", base + name, true);
-        x.timeout = 240000;
-        x.onprogress = function(e){
-          if(e.lengthComputable && e.loaded > last){ got += (e.loaded - last); last = e.loaded; paint(); }
-        };
-        x.onload = function(){
-          if(x.status >= 200 && x.status < 300){
-            stage.textContent = "\u6b63\u5728\u4e0b\u8f7d\u6e38\u620f\u8d44\u6e90\u2026";
-            paint(); resolve(x.responseText);
-          }else{ reject(new Error("HTTP " + x.status)); }
-        };
-        x.onerror = x.ontimeout = function(){ reject(new Error("\u7f51\u7edc\u9519\u8bef")); };
-        x.send();
+      stage.textContent = "\u6b63\u5728\u4e0b\u8f7d\u6e38\u620f\u8d44\u6e90\u2026";
+      return fetch(base + name, {cache: "default"}).then(function(r){
+        if(!r.ok || !r.body){ throw new Error("HTTP " + r.status); }
+        var reader = r.body.getReader(), dec = new TextDecoder("utf-8"), texts = [];
+        function pump(){
+          return reader.read().then(function(res){
+            if(res.done){ texts.push(dec.decode()); return texts.join(""); }
+            got += res.value.length;
+            paint();
+            texts.push(dec.decode(res.value, {stream: true}));
+            return pump();
+          });
+        }
+        return pump();
       }).catch(function(){ return attempt(); });
     }
     return attempt();
