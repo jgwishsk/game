@@ -251,16 +251,14 @@ transition:width .18s linear}
 100%{transform:scale(1.12) translate3d(-1.2%,-1.2%,0)}}
 </style>
 </head>
-<body>
-<div id="bootmask"><div class="boot-box">
+<body><div id="bootmask"><div class="boot-box">
  <div class="boot-logo">△</div>
  <div class="boot-title">正在下载关键组件</div>
  <div class="boot-bar"><i id="bootfill"></i></div>
  <div class="boot-pct" id="bootpct">0%</div>
- <div class="boot-sub" id="bootsub">0.00 / 0.27 MB</div>
- <div class="boot-tip">首次进入需下载约 0.3 MB，完成后浏览器会缓存，下次秒开</div>
+ <div class="boot-sub" id="bootsub">0.00 / 0.91 MB</div>
+ <div class="boot-tip">首次进入需下载约 0.91 MB，下完才进入；之后保存在本机，下次直接读取</div>
 </div></div>
-
 
 <!-- ===== 主页面 ===== -->
 <div class="view active" id="cover">
@@ -344,7 +342,7 @@ transition:width .18s linear}
   <div id="historyList"></div>
 </div>
 
-<audio id="bgm" src="assets/mandel_bgm.mp3" preload="auto" loop></audio>
+<audio id="bgm" src="assets/mandel_bgm.mp3" preload="none" loop></audio>
 <div id="toast"></div>
 
 <script>
@@ -515,90 +513,139 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
     if(!MASK){return;}
     var fill=document.getElementById('bootfill'),pct=document.getElementById('bootpct'),sub=document.getElementById('bootsub');
     if(!fill||!pct){return;}
-    var ITEMS=[['assets/cover_poster.webp',59256],['assets/mandel_bgm.mp3',225387]];
-    var QUIET=['assets/mandel_single.mp4?v=5'];
-    var TOTAL=0,i;
-    for(i=0;i<ITEMS.length;i++){TOTAL+=ITEMS[i][1];}
-    var loaded=0,shown=0,done=0,closed=false,t0=(new Date()).getTime(),CG=null;
+    var CACHE_NAME='sj-assets-v1';
+    var ITEMS=[['assets/cover_poster.webp',59256],['assets/mandel_bgm.mp3',225387],['assets/mandel_single.mp4',672357]];
+    var TOTAL=957000;
+    var LOADED=0,SHOWN=0,CLOSED=false,T0=(new Date()).getTime(),BLOBS={};
+
+    try{
+      if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+    }catch(e){}
+
     function paint(){
-      if(closed){return;}
-      var p=TOTAL>0?Math.floor(loaded/TOTAL*100):0;
+      if(CLOSED){return;}
+      var p=TOTAL>0?Math.floor(LOADED/TOTAL*100):0;
       if(p>99){p=99;}
-      if(p<shown){p=shown;}else{shown=p;}
+      if(p<SHOWN){p=SHOWN;}else{SHOWN=p;}
       fill.style.width=p+'%';
       pct.textContent=p+'%';
       if(sub){
-        var l=loaded/1048576, t=TOTAL/1048576;
+        var l=LOADED/1048576,t=TOTAL/1048576;
         if(l>t){l=t;}
         sub.textContent=l.toFixed(2)+' / '+t.toFixed(2)+' MB';
       }
     }
-    function wake(){
-      try{
-        if(CG){
-          var v=document.getElementById('cgVideo');
-          if(v){ v.src=URL.createObjectURL(CG); v.load(); }
-        }
-      }catch(e){}
-      try{
-        var a=document.getElementById('bgm');
-        if(a){ a.preload='auto'; a.load(); }
-      }catch(e){}
+
+    function onReady(){
+      window.__SJBLOBS = BLOBS;
+      Object.keys(BLOBS).forEach(function(url){
+        var b=BLOBS[url];
+        if(!b){return;}
+        try{
+          if(/cg\.mp4/.test(url)){
+            var v=document.getElementById('cgVideo');
+            if(v){ v.src=URL.createObjectURL(b); v.load(); }
+          }else if(/dawn\.mp3|mandel_bgm\.mp3/.test(url)){
+            var a=document.getElementById('bgm');
+            if(a){ a.src=URL.createObjectURL(b); a.preload='auto'; a.load(); }
+          }else if(/poster|cover/i.test(url)){
+            var im=document.getElementById('coverBg');
+            if(im&&im.tagName==='IMG'){ im.src=URL.createObjectURL(b); }
+          }else if(/single/i.test(url)){
+            var dv=document.getElementById('drawVideo');
+            if(dv&&!dv.__blobHooked){
+              dv.__blobHooked=1;
+              dv.addEventListener('loadstart',function(){
+                if((dv.src||'').indexOf('blob:')<0){
+                  try{ dv.src=URL.createObjectURL(b); dv.play(); }catch(e){}
+                }
+              },true);
+            }
+          }
+        }catch(e){}
+      });
       setTimeout(function(){
         try{
           var a2=document.getElementById('bgm');
           var me=document.getElementById('musicEntry');
           if(a2&&a2.paused&&me&&me.classList.contains('playing')&&typeof playMusic==='function'){ playMusic(); }
         }catch(e){}
-      },1500);
-      if(QUIET.length){
-        setTimeout(function(){
-          QUIET.forEach(function(u){ try{fetch(u,{cache:'force-cache'});}catch(e){} });
-        },1200);
-      }
+      },600);
     }
+
     function close(){
-      if(closed){return;}
-      closed=true;
-      var wait=800-((new Date()).getTime()-t0);
+      if(CLOSED){return;}
+      CLOSED=true;
+      var wait=700-((new Date()).getTime()-T0);
       if(wait<0){wait=0;}
       setTimeout(function(){
         fill.style.width='100%';pct.textContent='100%';
         setTimeout(function(){
           MASK.classList.add('boot-hide');
-          setTimeout(function(){try{MASK.remove();}catch(e){}},520);
-        },180);
-        wake();
+          setTimeout(function(){try{MASK.remove();}catch(e){}},500);
+        },160);
+        onReady();
       },wait);
     }
-    ITEMS.forEach(function(it,idx){
-      var x=new XMLHttpRequest();
-      x.open('GET',it[0],true);
-      x.responseType='blob';
-      x.onprogress=function(e){
-        var prev=it[2]||0,d=e.loaded-prev;
-        if(d>0){loaded+=d;it[2]=e.loaded;}
-        if(loaded>TOTAL){loaded=TOTAL;}
-        paint();
-      };
-      x.onload=function(){
-        if(!it[3]){
-          it[3]=1;
-          if(it[0].indexOf('cg.mp4')>=0){CG=x.response;}
-          var rest=it[1]-(it[2]||0);
-          if(rest>0){loaded+=rest;}
-          if(loaded>TOTAL){loaded=TOTAL;}
+
+    function fetchOne(item){
+      return new Promise(function(resolve){
+        var url=item[0],size=item[1];
+        var x=new XMLHttpRequest();
+        x.open('GET',url,true);
+        x.responseType='blob';
+        x.onprogress=function(e){
+          var prev=item[2]||0,d=e.loaded-prev;
+          if(d>0){LOADED+=d;item[2]=e.loaded;if(LOADED>TOTAL){LOADED=TOTAL;}paint();}
+        };
+        x.onload=function(){
+          if(item[3]){return;}
+          item[3]=1;
+          var rest=size-(item[2]||0);
+          if(rest>0){LOADED+=rest;}
+          if(LOADED>TOTAL){LOADED=TOTAL;}
           paint();
-          done++;
-          if(done>=ITEMS.length){close();}
-        }
-      };
-      x.onerror=function(){ if(!it[3]){it[3]=1;done++;if(done>=ITEMS.length){close();}} };
-      x.ontimeout=function(){ if(!it[3]){it[3]=1;done++;if(done>=ITEMS.length){close();}} };
-      x.timeout=120000;
-      x.send();
-    });
-    setTimeout(function(){if(!closed){close();}},120000);
+          BLOBS[url]=x.response;
+          try{
+            caches.open(CACHE_NAME).then(function(c){ c.put(url,new Response(x.response)).catch(function(){}); }).catch(function(){});
+          }catch(e){}
+          resolve();
+        };
+        x.onerror=function(){ if(!item[3]){item[3]=1;resolve();} };
+        x.ontimeout=function(){ if(!item[3]){item[3]=1;resolve();} };
+        x.timeout=120000;
+        x.send();
+      });
+    }
+
+    var k=0;
+    function step(){
+      if(k>=ITEMS.length){ close(); return; }
+      var it=ITEMS[k];
+      k++;
+      caches.open(CACHE_NAME).then(function(c){
+        return c.match(it[0],{ignoreSearch:true}).then(function(hit){
+          if(hit){
+            return hit.blob().then(function(b){
+              BLOBS[it[0]]=b;
+              LOADED+=it[1];
+              if(LOADED>TOTAL){LOADED=TOTAL;}
+              it[2]=it[1];it[3]=1;
+              paint();
+              return null;
+            },function(){ return null; });
+          }
+          return null;
+        },function(){ return null; });
+      }).catch(function(){}).then(function(){
+        if(BLOBS[it[0]]){ step(); }
+        else { fetchOne(it).then(step,step); }
+      });
+    }
+
+    paint();
+    step();
+    setTimeout(function(){ if(!CLOSED){ close(); } }, 150000);
   }catch(e){
     try{var m=document.getElementById('bootmask');if(m){m.remove();}}catch(x){}
   }
