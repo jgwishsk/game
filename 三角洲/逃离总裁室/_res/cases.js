@@ -1,6 +1,6 @@
 window.FieldCases=(()=>{
  const closed=new Image(),opened=new Image();
- closed.src='assets/cases/closed.png';opened.src='assets/cases/open.png';
+ closed.src='assets/cases/closed.webp';opened.src='assets/cases/open.webp';
  const ready=Promise.all([BridgeCore.loadImage(closed),BridgeCore.loadImage(opened)]);
  const width=b=>Math.max(12,b.h*.38);
  const height=b=>width(b)*(b.opened?.79:.61);

@@ -13,8 +13,8 @@
   courier:['藏货线人','交出一件估值至少 5,000 的非红物资，取得金色藏货箱坐标。瞄准菱形标记回收。','vyron',5000]
  };
  const armor=[
-  {id:'11050005001',name:'精英防弹背心',rarity:5,type:'value',image:'assets/loot/11050005001.png',value:5800},
-  {id:'11050006002',name:'HA-2 防弹装甲',rarity:6,type:'value',image:'assets/loot/11050006002.png',value:12800}
+  {id:'11050005001',name:'精英防弹背心',rarity:5,type:'value',image:'assets/loot/11050005001.webp',value:5800},
+  {id:'11050006002',name:'HA-2 防弹装甲',rarity:6,type:'value',image:'assets/loot/11050006002.webp',value:12800}
  ];
  const actor=id=>BridgeOperators.catalog['field-'+id],hostile=id=>['assault','magnet','shock','bridge'].includes(id);
  const supply=['medic','mechanic','courier'];
