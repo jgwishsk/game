@@ -253,5 +253,5 @@
   plume(c,x-a.side*R*.74,y+R*.16,R*.45,t+.6,.79*alpha);
   c.restore();
  }
- window.TacticalFX={render,floor,ready:Promise.all([smoke.decode(),flame.decode()])};
+ window.TacticalFX={render,floor,ready:Promise.all([BridgeCore.loadImage(smoke),BridgeCore.loadImage(flame)])};
 })();

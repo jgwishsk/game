@@ -8,12 +8,20 @@
  const combat=BridgeCombat(S,{onKill:e=>campaign?.onKill(e),afterKill:e=>window.BridgeMilestones?.afterKill(e),busy:()=>campaign?.busy(),base:()=>base(),camera:()=>camera(),notice,feedback,sound,finish,closePhone:()=>setPhone(false)});
  campaign=BridgeCampaign(S,{spawn,notice,sound,finish,menu,selectScene,base:()=>base(),camera,canAttack:e=>combat.canAttack(e),closePhone:()=>setPhone(false)});
  const images=BRIDGE_SCENES.map(scene=>{const img=new Image();img.src=scene.image;return img;});
+ const decode=im=>new Promise(res=>{if(im.complete&&im.naturalWidth){res(im);return;}im.onload=()=>res(im);im.onerror=()=>res(im);});
  const base=()=>C.camera(S.w,S.h,S.scene.focus);
  function camera(){const b=base();if(!S.scope)return b;const p=C.toWorld(S.aim,b),scale=b.scale*combat.weapon().zoom;return {...b,scale,x:p.x*scale-S.aim.x,y:p.y*scale-S.aim.y-(S.recoil||0)*4*scale};}
  function resize(){const anchor=C.toWorld(S.aim,base()),rect=canvas.getBoundingClientRect();S.w=Math.max(1,rect.width);S.h=Math.max(1,rect.height);S.portrait=!!S.touch&&innerHeight>innerWidth;S.dpr=Math.min(devicePixelRatio||1,window.BridgeTouch?.active?1.5:2);canvas.width=Math.round(S.w*S.dpr);canvas.height=Math.round(S.h*S.dpr);const aim=C.toScreen(anchor,base());S.aim.x=C.clamp(aim.x,12,S.w-12);S.aim.y=C.clamp(aim.y,12,S.h-12);window.BridgeTouch?.onResize();render();}
  function selectScene(index){if(!campaign.canStart(index))return false;S.selected=index;S.scene=BRIDGE_SCENES[index];[...$('scene-grid').children].forEach((b,i)=>{b.classList.toggle('selected',i===index);b.setAttribute('aria-pressed',String(i===index));});$('selected-note').textContent=S.scene.note;$('op-location').textContent=S.scene.name;$('op-chapter').textContent='0'+(index+1);$('stage-wall').src=images[index].src;$('stage-wall').dataset.area=index;render();}
  BRIDGE_SCENES.forEach((scene,index)=>{const b=document.createElement('button');b.className='scene-card';b.dataset.no='0'+(index+1);b.setAttribute('aria-label',`选择${scene.name}`);b.innerHTML=`<img src="${scene.image}" alt="${scene.name}截图"><span class="selected-mark">已选择</span><span class="card-copy"><b>${scene.name}</b><small>${scene.tag}</small></span>`;b.onclick=()=>selectScene(index);$('scene-grid').append(b);});campaign.refreshMenu();selectScene(0);
- Promise.all([...images.map(im=>im.decode()),BridgeOperators.ready(),TacticalFX.ready,BridgeWeaponArt.load(),FieldCases.ready]).then(()=>{S.ready=true;$('menu').classList.add('ready');$('start').disabled=false;$('start').textContent='开始行动';$('load-status').textContent='';render();}).catch(()=>{$('load-status').textContent='素材载入失败，请确认 assets 内的背景和干员图片完整，然后刷新。';});
+ const pending=[];let loaded=0,total=0;
+ const track=p=>{total++;pending.push(Promise.resolve(p).then(()=>{loaded++;}));};
+ images.forEach(im=>track(decode(im)));
+ track(BridgeOperators.ready());track(TacticalFX.ready);track(BridgeWeaponArt.load());track(FieldCases.ready);
+ const progress=setInterval(()=>{const pct=Math.round(total?loaded/total*100:0);const el=$('load-status');if(el)el.textContent='正在加载核心资源 '+pct+'%';},90);
+ // 加载期间自动弹出玩法说明，资源就绪后自动关闭
+ try{const guide=$('guide');if(guide&&!guide.open)guide.showModal();}catch{}
+ Promise.all(pending).then(()=>{clearInterval(progress);const el=$('load-status');if(el)el.textContent='';S.ready=true;$('menu').classList.add('ready');$('start').disabled=false;$('start').textContent='开始行动';const guide=$('guide');if(guide&&guide.open)guide.close();render();}).catch(()=>{clearInterval(progress);$('load-status').textContent='素材载入失败，请确认 assets 内的背景和干员图片完整，然后刷新。';});
  async function requestFull(preferLandscape=false){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(preferLandscape&&window.BridgeTouch?.active&&screen.orientation?.lock)await screen.orientation.lock('landscape').catch(()=>{notice('当前窗口不能切换方向，竖屏仍可直接游玩。');});else if(!preferLandscape)screen.orientation?.unlock?.();}catch{notice('当前窗口可直接游玩，也可稍后在「更多」中尝试全屏。');}finally{resize();}}
  function notice(text,duration=4){$('notice').textContent=window.BridgeTouch?.hint(text)||text;$('notice').classList.add('show');S.noticeUntil=S.elapsed+duration;}
  function feedback(text,type){$('feedback').textContent=text;$('feedback').style.color=type==='head'?'#ffdc8d':type==='cover'?'#c5d0cf':'#faf8dd';S.feedbackUntil=S.elapsed+1.1;}
@@ -90,49 +98,36 @@
  function selectCharacter(id){if(!BRIDGE_CONFIG.characters.some(c=>c.id===id)||window.BridgeMilestones?.beforeSelect(id)===false)return;S.character=id;document.querySelectorAll('.character-card').forEach(b=>{const active=b.dataset.id===id;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});}
  for(const char of BRIDGE_CONFIG.characters){const b=document.createElement('button');b.className='character-card';b.dataset.id=char.id;b.innerHTML='<img src="'+(char.id==='basic'?'assets/operators/vyron.webp':'assets/operators/uluru.webp')+'" alt=""><div><b>'+char.name+'</b><small>'+char.description+'</small></div>';b.onclick=()=>selectCharacter(char.id);$('character-grid').append(b);}selectCharacter('basic');
  $('upgrade').onclick=()=>combat.upgrade();$('skill-q').onclick=()=>combat.toggleMissile();$('skill-e').onclick=()=>combat.deploy();
- function updateCombatHUD(){const w=combat.weapon();$('weapon-name').textContent=w.name;$('weapon-lineup').textContent=BRIDGE_CONFIG.weapons.map(g=>g.name).join(' · ');$('weapon-source').textContent=(BridgeWeaponArt.images[w.id+'-hip']?(w.artLabel||'持枪：实机截图'):'持枪：临时外观（非原版）')+' · '+(sound.shotStatus(w)==='recording'?'枪声：本地录音':sound.shotStatus(w)==='synth'?'枪声：本地合成手枪声':sound.shotStatus(w)==='failed'?'原枪声载入失败':'原枪声待补');$('weapon-kind').textContent=w.kind+' · '+Math.round(w.damage*(S.damageMultiplier||1)*(S.jiaRush?1.5:1))+' 伤害';$('ammo-max').textContent='/ '+String(w.mag).padStart(2,'0');$('hp-value').textContent=Math.ceil(S.hp??100);$('hp-fill').style.width=((S.hp??100)/(S.maxHp||100)*100)+'%';$('hp-panel').classList.toggle('danger',S.hp<=30);$('upgrade').disabled=S.mode!=='playing';$('upgrade').title='军械库 · U 换枪';if(!$('upgrade').dataset.set){$('upgrade').dataset.set=1;$('upgrade').innerHTML='<kbd>U</kbd> 更换武器';}$('skills').hidden=S.character!=='uluru';$('skill-q').disabled=!!S.missile||S.missileCD>0||S.duck;$('q-state').textContent=S.targeting?'瞄准中':S.missileCD>0?Math.ceil(S.missileCD)+'s':'就绪';$('skill-e').disabled=S.barrierCD>0;$('e-state').textContent=S.barrier?Math.ceil(S.barrier.hp)+' 耐久':S.barrierCD>0?Math.ceil(S.barrierCD)+'s':'就绪';$('damage-overlay').style.opacity=S.mode==='playing'?Math.min(1,(S.damageFlash||0)*2):0;$('incoming').textContent=S.damageDirection<0?'◀ 左侧来弹':S.damageDirection>0?'右侧来弹 ▶':'▼ 正面来弹';$('combat-hint').textContent=S.duck?'掩护中 · 脱战恢复至 60% 生命':S.targeting?'左键发射 · Q / 右键取消':S.barrier?'速凝掩体 · 从中央窗口射击':'点按空格升起掩护';}
+ function updateCombatHUD(){const w=combat.weapon();$('weapon-name').textContent=w.name;$('weapon-lineup').textContent=BRIDGE_CONFIG.weapons.map(g=>g.name).join(' · ');$('weapon-source').textContent=(BridgeWeaponArt.images[w.id+'-hip']?(w.artLabel||'持枪：实机截图'):'持枪：临时外观（非原版）')+' · '+(sound.shotStatus(w)==='recording'?'枪声：本地录音':sound.shotStatus(w)==='failed'?'原枪声载入失败':'原枪声待补');$('weapon-kind').textContent=w.kind+' · '+Math.round(w.damage*(S.damageMultiplier||1)*(S.jiaRush?1.5:1))+' 伤害';$('ammo-max').textContent='/ '+String(w.mag).padStart(2,'0');$('hp-value').textContent=Math.ceil(S.hp??100);$('hp-fill').style.width=((S.hp??100)/(S.maxHp||100)*100)+'%';$('hp-panel').classList.toggle('danger',S.hp<=30);$('upgrade').disabled=S.mode!=='playing';$('upgrade').title='军械库 · U 换枪';if(!$('upgrade').dataset.set){$('upgrade').dataset.set=1;$('upgrade').innerHTML='<kbd>U</kbd> 更换武器';}$('skills').hidden=S.character!=='uluru';$('skill-q').disabled=!!S.missile||S.missileCD>0||S.duck;$('q-state').textContent=S.targeting?'瞄准中':S.missileCD>0?Math.ceil(S.missileCD)+'s':'就绪';$('skill-e').disabled=S.barrierCD>0;$('e-state').textContent=S.barrier?Math.ceil(S.barrier.hp)+' 耐久':S.barrierCD>0?Math.ceil(S.barrierCD)+'s':'就绪';$('damage-overlay').style.opacity=S.mode==='playing'?Math.min(1,(S.damageFlash||0)*2):0;$('incoming').textContent=S.damageDirection<0?'◀ 左侧来弹':S.damageDirection>0?'右侧来弹 ▶':'▼ 正面来弹';$('combat-hint').textContent=S.duck?'掩护中 · 脱战恢复至 60% 生命':S.targeting?'左键发射 · Q / 右键取消':S.barrier?'速凝掩体 · 从中央窗口射击':'点按空格升起掩护';}
 
  let last=performance.now();function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;update(dt);window.BridgeTouch?.tick();window.BridgeMusic?.tick();window.BridgeAccess?.tick();render();requestAnimationFrame(frame);}resize();requestAnimationFrame(frame);
- /* 本地版：尽可能屏蔽右键菜单、鼠标侧键/中键、触屏边缘滑动/下拉刷新/双指缩放/后退等浏览器手势；手机面板内部滚动保留。 */
+ /* 本地版：屏蔽右键菜单、鼠标侧键、触屏边缘滑动/下拉刷新/双指缩放/后退等浏览器手势；手机面板内部滚动保留。 */
  (function(){
   const inNode=(el,node)=>{let t=el;while(t){if(t===node)return true;t=t.parentNode;}return false;};
   const phoneEl=$('phone'),canvasEl=canvas;
-  const inPhone=el=>inNode(el,phoneEl);
-  const guard=e=>{try{e.preventDefault();e.stopPropagation();}catch{}};
-  const sideBtn=e=>e.button===1||e.button===3||e.button===4;
-  // 右键菜单 / 中键侧键：在捕获阶段拦截；右键(button2)只阻止默认菜单，不拦截游戏自身的开镜切换
-  for(const evt of ['contextmenu'])window.addEventListener(evt,guard,true);
-  for(const evt of ['mousedown','mouseup','auxclick','pointerdown','pointerup']){
-   window.addEventListener(evt,e=>{if(sideBtn(e))guard(e);else if(e.button===2)e.preventDefault();},true);
-  }
-  // 滚轮（手机面板内除外）
-  window.addEventListener('wheel',e=>{if(!inPhone(e.target))e.preventDefault();},{passive:false,capture:true});
-  // 触屏：下拉刷新 / 边缘滑动 / 双指缩放手势（手机面板内除外）
-  const touchOk=e=>{if(inPhone(e.target))return true;const t=e.target;return t&&t.closest&&t.closest('button,input,select,a,.touch-button,#input-settings,#mobile-tools,.hud-actions');};
-  for(const evt of ['touchstart','touchmove','touchend','touchcancel']){
-   document.addEventListener(evt,e=>{if(inPhone(e.target)||touchOk(e))return;guard(e);},{passive:false,capture:true});
-  }
-  for(const evt of ['gesturestart','gesturechange','gestureend'])document.addEventListener(evt,guard,true);
+  const guard=e=>{e.preventDefault();e.stopPropagation();};
+  window.addEventListener('contextmenu',guard,true);
+  window.addEventListener('auxclick',e=>{if(e.button===1||e.button===3||e.button===4)guard(e);},true);
+  window.addEventListener('mousedown',e=>{if(e.button===2){e.preventDefault();}else if(e.button===3||e.button===4)guard(e);},true);
+  window.addEventListener('pointerdown',e=>{if(e.button===3||e.button===4)guard(e);},true);
+  window.addEventListener('wheel',e=>{if(inNode(e.target,canvasEl)&&!inNode(e.target,phoneEl))e.preventDefault();},{passive:false,capture:true});
+  document.addEventListener('touchstart',e=>{if(inNode(e.target,phoneEl))return;if(e.touches.length>1||inNode(e.target,canvasEl))e.preventDefault();},{passive:false,capture:true});
+  document.addEventListener('touchmove',e=>{if(inNode(e.target,phoneEl))return;if(inNode(e.target,canvasEl))e.preventDefault();},{passive:false,capture:true});
+  document.addEventListener('touchend',e=>{if(inNode(e.target,phoneEl))return;if(inNode(e.target,canvasEl))e.preventDefault();},{passive:false,capture:true});
+  document.addEventListener('gesturestart',guard,true);
+  document.addEventListener('gesturechange',guard,true);
+  document.addEventListener('gestureend',guard,true);
   document.addEventListener('dragstart',guard,true);
   document.addEventListener('selectstart',guard,true);
-  document.addEventListener('drop',guard,true);
-  // 浏览器后退快捷键
   window.addEventListener('keydown',e=>{
    if(e.altKey&&['ArrowLeft','ArrowRight','BrowserBack','BrowserForward'].includes(e.code)){guard(e);return;}
    if(['BrowserBack','BrowserForward'].includes(e.code))guard(e);
   },true);
-  // 样式层：禁止滚动回弹、触屏默认手势、文本选择
   document.documentElement.style.overscrollBehavior='none';
   document.body.style.overscrollBehavior='none';
-  document.documentElement.style.touchAction='none';
-  document.body.style.touchAction='none';
   canvasEl.style.touchAction='none';
-  document.documentElement.style.userSelect='none';
-  document.body.style.userSelect='none';
-  // 历史栈：拦截后退导航
   try{history.pushState(null,'',location.href);}catch{}
   window.addEventListener('popstate',e=>{try{history.pushState(null,'',location.href);}catch{};});
-  window.addEventListener('pageshow',e=>{try{history.pushState(null,'',location.href);}catch{};});
  })();
  // Local debug/QA surface. Campaign progress uses browser localStorage; no network or AI calls.
  window.BridgeGame={sound,updateHUD,state:S,combat,campaign,selectCharacter,start,spawn,update,render,shoot,reload,pause,resume,menu,setPhone,showFeed,resize,requestFull,notice,camera,base,selectScene,finish,aimWorld(p){const q=C.toScreen(p,base());S.aim.x=q.x;S.aim.y=q.y;},setScope(v){S.scope=v;},ready:()=>S.ready};

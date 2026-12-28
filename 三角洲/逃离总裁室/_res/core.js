@@ -40,5 +40,6 @@
     return {type:scene.covers.some(c=>inside(p,c.poly))?'cover':'miss'};
   }
   function segmentHit(a,b,covers){let best=null;const dx=b.x-a.x,dy=b.y-a.y;for(const cover of covers){if(inside(a,cover.poly))return {t:0,x:a.x,y:a.y,cover};for(let i=0;i<cover.poly.length;i++){const p=cover.poly[i],q=cover.poly[(i+1)%cover.poly.length],ex=q[0]-p[0],ey=q[1]-p[1],cross=dx*ey-dy*ex;if(Math.abs(cross)<1e-9)continue;const ax=p[0]-a.x,ay=p[1]-a.y,t=(ax*ey-ay*ex)/cross,u=(ax*dy-ay*dx)/cross;if(t>=0&&t<=1&&u>=0&&u<=1&&(!best||t<best.t))best={t,x:a.x+dx*t,y:a.y+dy*t,cover};}}return best;}
-  const api={W,H,clamp,inside,camera,toScreen,toWorld,scopeCamera,coverDepth,masks,blocked,createEnemy,advance,eligible,shapes,shapeHit,hitEnemy,trace,segmentHit};root.BridgeCore=api;if(typeof module!=='undefined')module.exports=api;
+  const loadImage=im=>new Promise(res=>{if(im.complete&&im.naturalWidth){res(im);return;}im.onload=()=>res(im);im.onerror=()=>res(im);});
+  const api={W,H,clamp,inside,camera,toScreen,toWorld,scopeCamera,coverDepth,masks,blocked,createEnemy,advance,eligible,shapes,shapeHit,hitEnemy,trace,segmentHit,loadImage};root.BridgeCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

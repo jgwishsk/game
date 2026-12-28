@@ -9,7 +9,7 @@
  // The original catalog was already captured by ready(). Keep the new card loadable too.
  api.catalog['field-luna'].image=new Image();
  api.catalog['field-luna'].image.src=api.catalog['field-luna'].src;
- api.ready=()=>Promise.all([old.ready(),...Object.values(actors).map(s=>s.image.decode())]);
+ api.ready=()=>Promise.all([old.ready(),...Object.values(actors).map(s=>BridgeCore.loadImage(s.image)),BridgeCore.loadImage(api.catalog['field-luna'].image)]);
  function pose(e) {
   const skill=e.casting||e.releasePose, luna=e.skin==='field-luna';
   if(!luna&&!skill)return null;

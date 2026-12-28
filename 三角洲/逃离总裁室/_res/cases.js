@@ -1,7 +1,7 @@
 window.FieldCases=(()=>{
  const closed=new Image(),opened=new Image();
  closed.src='assets/cases/closed.png';opened.src='assets/cases/open.png';
- const ready=Promise.all([closed.decode(),opened.decode()]);
+ const ready=Promise.all([BridgeCore.loadImage(closed),BridgeCore.loadImage(opened)]);
  const width=b=>Math.max(12,b.h*.38);
  const height=b=>width(b)*(b.opened?.79:.61);
  // Keep nearby drops on the same patch of floor. Avoid moving loot behind a new obstacle.

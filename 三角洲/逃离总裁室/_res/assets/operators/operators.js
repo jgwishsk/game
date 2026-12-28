@@ -13,13 +13,13 @@
   if(e.fireFlash>0){c.fillStyle='#ffe3a0';c.beginPath();c.moveTo(p.x-3,p.y);c.lineTo(p.x+e.h*.15,p.y-e.h*.07);c.lineTo(p.x+e.h*.08,p.y);c.lineTo(p.x+e.h*.15,p.y+e.h*.07);c.closePath();c.fill();}
   if(e.flash>0){c.save();c.globalAlpha=.4;c.strokeStyle='#fff3d5';c.lineWidth=1.2;c.beginPath();c.arc(e.x,e.y-e.h*.6,e.h*.2,0,6.29);c.stroke();c.restore();}
  }
- window.BridgeOperators={catalog,parts,hit,anchors,draw,ready:()=>Promise.all(Object.values(catalog).map(m=>m.image.decode()))};
+ window.BridgeOperators={catalog,parts,hit,anchors,draw,ready:()=>Promise.all(Object.values(catalog).map(m=>BridgeCore.loadImage(m.image)))};
  const api=window.BridgeOperators,normal={...api},poses=window.FieldMotion;
  for(const entry of Object.values(poses)){
   entry.image=new Image();entry.image.src=entry.src;
   for(const k in entry.hits)entry.hits[k]=Uint8Array.from(atob(entry.hits[k]),v=>v.charCodeAt(0));
  }
- api.ready=()=>Promise.all([normal.ready(),...Object.values(poses).map(a=>a.image.decode())]);
+ api.ready=()=>Promise.all([normal.ready(),...Object.values(poses).map(a=>BridgeCore.loadImage(a.image))]);
  function motion(e){
   const atlas=e.incident&&poses[e.skin];if(!atlas)return null;
   const aiming=e.brain==='aim'||e.fireFlash>0;

@@ -1,38 +1,31 @@
-window.BridgeWeaponArt={images:{},load(){return Promise.all([...BRIDGE_CONFIG.weapons,...Object.values(BRIDGE_CONFIG.rewardWeapons||{})].flatMap(g=>['hip','ads'].filter(k=>g[k]).map(async k=>{const img=new Image();img.src=g[k];try{await img.decode();this.images[g.id+'-'+k]=img;}catch{console.warn(g.name+' '+k+' material unavailable; using labeled placeholder.');}})));},ads(c,gun,x,y,r){const img=this.images[gun.id+'-ads'];if(img)c.drawImage(img,x-r,y-r,r*2,r*2);}};
+window.BridgeWeaponArt={images:{},load(){const when=im=>new Promise(res=>{if(im.complete&&im.naturalWidth){res(im);return;}im.onload=()=>res(im);im.onerror=()=>res(im);});return Promise.all([...BRIDGE_CONFIG.weapons,...Object.values(BRIDGE_CONFIG.rewardWeapons||{})].flatMap(g=>['hip','ads'].filter(k=>g[k]).map(async k=>{const img=new Image();img.src=g[k];try{await when(img);if(img.naturalWidth)this.images[g.id+'-'+k]=img;}catch{console.warn(g.name+' '+k+' material unavailable; using labeled placeholder.');}})));},ads(c,gun,x,y,r){const img=this.images[gun.id+'-ads'];if(img)c.drawImage(img,x-r,y-r,r*2,r*2);}};
 function drawBridgePistol(c,w,h,recoil,reloading,t,gun,flash){
  const s=Math.min(w/1250,h/720)*1.05;
  c.save();
  c.translate(w-20-46*s,h-20-46*s+recoil*40+(reloading?Math.sin(t*7)*15+55:0));
- c.scale(s,s);
- c.rotate(-.05+recoil*.06);
+ c.scale(s,s);c.rotate(-.05+recoil*.06);
  const poly=(p,fill,stroke='#111a1d')=>{c.beginPath();p.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke();};
- // 套筒（上机匣）
- poly([[-190,-120],[38,-120],[46,-108],[46,-84],[30,-76],[-176,-76],[-190,-88]],'#2b3033');
- // 套筒防滑纹（尾部）
+ // Slide
+ poly([[-150,-64],[40,-64],[48,-54],[48,-40],[34,-34],[-138,-34],[-150,-42]],'#2b3033');
+ // Rear sight
+ poly([[-150,-70],[-130,-70],[-130,-64],[-150,-64]],'#171b1d');
+ // Frame / dust cover
+ poly([[-138,-34],[20,-34],[12,-18],[-120,-18]],'#3a4145');
+ // Grip
+ poly([[-72,-18],[-34,-18],[-42,30],[-66,30]],'#262c2f');
+ // Serrations on rear slide
  c.strokeStyle='#171b1d';c.lineWidth=3;
- for(let i=0;i<4;i++){c.beginPath();c.moveTo(14+i*11,-116);c.lineTo(14+i*11,-80);c.stroke();}
- // 枪口
- poly([[-198,-112],[-188,-112],[-188,-88],[-198,-88]],'#1a1e20');
- c.fillStyle='#0a0c0d';c.beginPath();c.arc(-193,-100,6,0,6.29);c.fill();
- // 下框架
- poly([[-170,-76],[28,-76],[20,-54],[-12,-52],[-150,-52]],'#3a4145');
- // 扳机护圈
- poly([[-72,-52],[-10,-52],[-14,-30],[-64,-30]],'#22282b');
- // 扳机
- c.strokeStyle='#101314';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-34,-50);c.lineTo(-40,-28);c.stroke();
- // 握把（后倾）
- poly([[-14,-52],[22,-52],[6,46],[-32,46]],'#262c2f');
- // 握把纹理
+ for(let i=0;i<4;i++){c.beginPath();c.moveTo(-142+i*11,-60);c.lineTo(-142+i*11,-38);c.stroke();}
+ // Trigger guard
+ c.strokeStyle='#101314';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-32,-18);c.lineTo(-12,-18);c.lineTo(-8,-6);c.lineTo(-26,-4);c.lineTo(-30,-12);c.stroke();
+ // Trigger
+ c.beginPath();c.moveTo(-24,-16);c.lineTo(-28,-2);c.stroke();
+ // Muzzle opening
+ c.fillStyle='#0a0c0d';c.beginPath();c.ellipse(45,-47,5,7,0,0,6.29);c.fill();
+ // Grip panel lines
  c.strokeStyle='#1b2022';c.lineWidth=3;
- for(let i=0;i<3;i++){c.beginPath();c.moveTo(-26+i*4,-26+i*18);c.lineTo(14+i*4,-26+i*18);c.stroke();}
- // 前端导轨
- c.fillStyle='#202628';c.fillRect(-150,-72,66,9);
- if(flash>0){
-  c.translate(-198,-100);
-  c.fillStyle='#fff0b5';c.shadowColor='#ffb84f';c.shadowBlur=22;
-  c.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6,len=i%2?11:24;c.lineTo(Math.cos(a)*len,Math.sin(a)*len);}
-  c.closePath();c.fill();
- }
+ for(let i=0;i<3;i++){c.beginPath();c.moveTo(-62+i*4,-26+i*16);c.lineTo(-42+i*4,-26+i*16);c.stroke();}
+ if(flash>0){c.translate(48,-47);c.fillStyle='#fff0b5';c.shadowColor='#ffb84f';c.shadowBlur=22;c.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6,len=i%2?11:24;c.lineTo(Math.cos(a)*len,Math.sin(a)*len);}c.closePath();c.fill();}
  c.restore();
 }
 window.drawBridgeRifle=function(c,w,h,recoil,reloading,t,gun,flash,aim){

@@ -37,13 +37,17 @@
    if(e.relocateLeft>0){e.relocateLeft=Math.max(0,e.relocateLeft-dt);return;}
    if(visible&&!hidden){e.alert+=dt;if(e.alert>=e.reaction){e.brain='aim';e.aimLeft=e.aimDuration??F.enemy.aim;}}else e.alert=Math.max(0,e.alert-dt*.6);
   }
-  function damageEnemy(e,damage,zone='body',source='gun'){if(e.dead||e.escaped)return 0;damage*=S.damageMultiplier||1;if(!e.maxHp)e.maxHp=e.hp||100;const step=Math.ceil(e.maxHp/2);const absorbed=zone==='head'?0:Math.min(e.armor||0,step);e.armor=Math.max(0,(e.armor||0)-absorbed);damage=zone==='head'?e.hp:step;e.hp=zone==='head'?0:Math.max(0,e.hp-step);e.flash=.18;
+  function damageEnemy(e,damage,zone='body',source='gun'){if(e.dead||e.escaped)return 0;if(!e.maxHp)e.maxHp=e.hp||100;const tier=weapon().tier||'rifle';let dealt;
+   if(tier==='sniper')dealt=e.maxHp;
+   else if(tier==='pistol')dealt=zone==='head'?Math.ceil(e.maxHp/3):Math.ceil(e.maxHp/5);
+   else dealt=zone==='head'?e.maxHp:Math.ceil(e.maxHp/2);
+   const absorbed=zone==='head'?0:Math.min(e.armor||0,Math.ceil(e.maxHp*.08));e.armor=Math.max(0,(e.armor||0)-absorbed);dealt=Math.max(0,dealt-absorbed);e.hp=Math.max(0,e.hp-dealt);e.flash=.18;
    if(source==='gun'){S.hits++;S.combo++;S.hitMark=.28;S.hitType=zone;sound.play(zone==='head'?'head':'hit');}
-   S.popups.push({x:e.x,y:e.y-e.h*.75,text:(zone==='head'?'爆头 ':'')+Math.round(damage)+(absorbed>0?' / 破甲 '+Math.round(absorbed):''),head:zone==='head',life:1});
+   S.popups.push({x:e.x,y:e.y-e.h*.75,text:(zone==='head'?'爆头 ':'')+Math.round(dealt)+(absorbed>0?' / 破甲 '+Math.round(absorbed):''),head:zone==='head',life:1});
    if(e.hp<=0){e.dead=.001;S.kills++;const _heal=Math.min(15,(S.maxHp||S.hp||100)-S.hp);if(_heal>0)S.hp+=_heal;hooks.onKill?.(e);if(source==='missile')S.skillKills++;if(zone==='head')S.heads++;const reward=F.rewards;S.streak=S.chainLeft>0?S.streak+1:1;S.chainLeft=reward.chainWindow;S.bestStreak=Math.max(S.bestStreak,S.streak);const bonus=Math.min(reward.chainCap,(S.streak-1)*reward.chainBonus),credit=100+(zone==='head'?75:0)+bonus,points=credit+(source==='gun'?Math.min(50,(S.combo-1)*10):0);S.score+=points;S.credits+=credit;
     S.killFeed.unshift({text:(zone==='head'?'爆头 · ':'击倒 · ')+(e.label||'敌人')+(_heal>0?' · 生命 +'+Math.round(_heal):''),life:5});S.killFeed=S.killFeed.slice(0,3);
     if(S.streak>=2){S.ribbon={title:S.streak+' 连杀',sub:'连杀奖励 +'+bonus+' 战斗积分',life:2.3};sound.play('chain');}
-    if(S.kills%reward.rallyEvery===0){const healed=Math.min(reward.rallyHeal,S.maxHp-S.hp);S.hp+=healed;S.credits+=reward.rallyCredits;S.ammo=weapon().mag;S.reload=0;S.cooldown=Math.min(S.cooldown,.35);S.ribbon={title:S.kills+' 杀达成 · 战斗补给',sub:'弹匣补满'+(healed>0?' · 生命 +'+Math.round(healed):'')+' · 积分 +'+reward.rallyCredits,life:3.2};sound.play('reward');}
+    if(S.kills%reward.rallyEvery===0){const healed=Math.min(reward.rallyHeal,S.maxHp-S.hp);S.hp+=healed;S.credits+=reward.rallyCredits;S.cooldown=Math.min(S.cooldown,.35);S.ribbon={title:S.kills+' 杀达成 · 战斗补给',sub:'生命 +'+Math.round(healed)+' · 积分 +'+reward.rallyCredits,life:3.2};sound.play('reward');}
     feedback(`${source==='missile'?'巡飞弹击倒':zone==='head'?'爆头击倒':'确认击倒'} · +${credit} 战斗积分`,zone);
     Jiahao.kill(zone,source);hooks.afterKill?.(e);return 1;
    }

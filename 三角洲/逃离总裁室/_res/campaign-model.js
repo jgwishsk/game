@@ -3,7 +3,7 @@
  const integer=(v,max=1e10)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
  function fresh(){return {version:1,balance:0,unlocked:F.chapters.length,completed:[],levels:Object.fromEntries(F.upgrades.map(u=>[u.id,u.prices.length])),pity:0,challenge:0,lastSettled:''};}
  function clean(raw){const p=fresh();if(!raw||raw.version!==1)return p;p.balance=integer(raw.balance);p.completed=[...new Set((Array.isArray(raw.completed)?raw.completed:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5))];for(const u of F.upgrades)p.levels[u.id]=integer(raw.levels?.[u.id],u.prices.length);p.pity=integer(raw.pity,L.pity-1);p.challenge=integer(raw.challenge,8);p.lastSettled=typeof raw.lastSettled==='string'?raw.lastSettled.slice(0,80):'';return p;}
- function stats(p){const l=p.levels;return {capacity:8+l.pack*2,maxHp:240+l.health*20,maxArmor:60+l.armor*15,armor:60+l.armor*15,meds:1+l.meds,weapon:0,reload:1-l.weapon*.1,cooldown:1-l.skill*.05};}
+ function stats(p){const l=p.levels;return {capacity:8+l.pack*2,maxHp:150,maxArmor:60+l.armor*15,armor:60+l.armor*15,meds:1+l.meds,weapon:0,reload:1-l.weapon*.1,cooldown:1-l.skill*.05};}
  function price(p,id){const u=F.upgrades.find(x=>x.id===id);return u?.prices[p.levels[id]]??null;}
  function purchase(p,id){const cost=price(p,id);if(cost===null||p.balance<cost)return null;const q=clean(p);q.balance-=cost;q.levels[id]++;return q;}
  function bank(p,run,success){if(run.settled||p.lastSettled===run.id)return null;const q=clean(p);q.lastSettled=run.id;q.pity=run.pity;let gain=0;if(success){gain=run.pack.reduce((a,x)=>a+x.value,0)+(run.early?0:run.chapter.bonus);if(!run.early&&!q.completed.includes(run.index))q.completed.push(run.index);q.balance+=gain;}return {profile:clean(q),gain};}

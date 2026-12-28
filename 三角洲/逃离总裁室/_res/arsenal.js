@@ -2,9 +2,11 @@
  'use strict';
  const $=id=>document.getElementById(id),g=BridgeGame,S=g.state,F=BRIDGE_CONFIG,
    list=F.weapons,find=id=>list.find(w=>w.id===id),storage='exec-toy-loadout-v1';
- const shop={g17:0,r93:300,m700:900,sr25:1800,m14:3000,m7:5000};
+ const shop={g17:0,r93:1000,m700:2600,sr25:5200,m14:8500,m7:14000};
  const free=new Set(['awm','awp','barrett']);
  const ownedKey='exec-toy-owned-v1';
+ const pistolSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120"><rect width="200" height="120" fill="#e9ecec"/><g fill="#2b3033" stroke="#111a1d" stroke-width="2"><rect x="42" y="38" width="108" height="18" rx="3"/><rect x="150" y="42" width="16" height="10" rx="2"/><rect x="42" y="56" width="74" height="11" rx="2"/><path d="M58 67 L82 67 L74 102 L52 102 Z"/><path d="M84 67 L104 67 L100 82 L88 82 Z" fill="#1a1e20"/></g><rect x="62" y="34" width="18" height="5" rx="2" fill="#171b1d"/><circle cx="50" cy="47" r="3.5" fill="#0a0c0d"/></svg>';
+ const pistolPreview='data:image/svg+xml;utf8,'+encodeURIComponent(pistolSvg);
  let owned=new Set(['g17']);
  try{const o=JSON.parse(localStorage.getItem(ownedKey));if(Array.isArray(o))for(const id of o)if(find(id))owned.add(id);}catch{}
  const saveOwned=()=>{try{localStorage.setItem(ownedKey,JSON.stringify([...owned]));}catch{}};
@@ -38,7 +40,7 @@
  const dialog=$('armory');
  function badge(){
   const pair=[selected,'more'];
-  $('quick-loadout').innerHTML=pair.map(id=>id==='more'?'<button data-fast="more">全部武器　›</button>':'<button data-fast="'+id+'" aria-pressed="'+(selected===id)+'"><img alt="" src="'+find(id).hip+'"><b>'+find(id).name+'</b><i>'+(selected===id?'已装备':'切换')+'</i></button>').join('');
+  $('quick-loadout').innerHTML=pair.map(id=>id==='more'?'<button data-fast="more">全部武器　›</button>':'<button data-fast="'+id+'" aria-pressed="'+(selected===id)+'"><img alt="" src="'+(find(id).hip||pistolPreview)+'"><b>'+find(id).name+'</b><i>'+(selected===id?'已装备':'切换')+'</i></button>').join('');
  }
  function render(id){
   preview=id;
@@ -47,7 +49,7 @@
   $('arm-kind').textContent=w.kind+'　/　'+(w.auto?'按住连射':w.semi?'半自动':'单发');
   $('arm-name').textContent=w.name;
   if($('arm-art').dataset.gun!==id){
-   $('arm-art').src=w.hip;$('arm-art').dataset.gun=id;$('arm-art').alt=w.name+' 第一人称持枪';
+   $('arm-art').src=w.hip||pistolPreview;$('arm-art').dataset.gun=id;$('arm-art').alt=w.name+' 第一人称持枪';
   }
   document.querySelector('.arm-stats').innerHTML=[['基础伤害',w.damage],['弹匣',w.mag+' 发'],['瞄具',w.zoom+'×'],['装填',w.reload+' s']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('');
   $('arm-source').textContent=g.sound.userClips?.has(id)?'本机自选录音':w.artLabel;

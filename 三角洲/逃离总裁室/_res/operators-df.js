@@ -140,7 +140,7 @@
   if(run.id===lastRun&&applied)return;
   lastRun=run.id;applied=true;
   const base=S.maxHp||100;
-  S.maxHp=Math.round(base*1.2)+cur.hp;S.hp=S.maxHp;
+  S.maxHp=150;S.hp=150;
   S.maxArmor=Math.round((S.maxArmor||75)*1.4)+cur.armor;S.armor=S.maxArmor;
   S.damageMultiplier=(S.damageMultiplier||1)*cur.dmg;
   notice(cur.name+' 出战 · 生命 '+Math.round(S.maxHp)+' / 护甲 '+Math.round(S.maxArmor)+' / 技能 '+cur.skill);

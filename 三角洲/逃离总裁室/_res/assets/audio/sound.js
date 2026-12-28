@@ -9,6 +9,18 @@ constructor(){this.volume=.45;this.ctx=null;this.shots=new Map();this.userClips=
   }
  }
  shotStatus(gun){if(gun.synth==='pistol')return 'synth';const e=this.shots.get(gun.id);return this.userClips.has(gun.id)?'recording':!e?'missing':e.failed?'failed':'recording';}
+ synthPistol(){
+  const c=this.ctx;if(!c||c.state!=='running')return false;
+  const t=c.currentTime;
+  const n=c.createBufferSource();n.buffer=this.noise;n.playbackRate.value=1.1;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(2200,t);bp.frequency.exponentialRampToValueAtTime(500,t+.09);bp.Q.value=.8;
+  const ng=c.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.09);
+  n.connect(bp);bp.connect(ng);ng.connect(this.master);n.start(t);n.stop(t+.1);
+  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);
+  const og=c.createGain();og.gain.setValueAtTime(.32,t);og.gain.exponentialRampToValueAtTime(.001,t+.13);
+  o.connect(og);og.connect(this.master);o.start(t);o.stop(t+.14);
+  return true;
+ }
  prime(gun){
   const id=gun.id,c=this.ctx;if(!c||this.buffers.has(id)||this.loading.has(id))return;
   let data=this.userClips.get(id);
@@ -21,18 +33,6 @@ constructor(){this.volume=.45;this.ctx=null;this.shots=new Map();this.userClips=
     if(this.userClips.get(id)===stamp)this.buffers.set(id,buffer);
   }).catch(()=>{}).finally(()=>this.loading.delete(id));
   this.loading.set(id,p);
- }
- synthPistol(){
-  const c=this.ctx;if(!c||c.state!=='running')return false;
-  const t=c.currentTime;
-  const n=c.createBufferSource();n.buffer=this.noise;n.playbackRate.value=1.1;
-  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(2200,t);bp.frequency.exponentialRampToValueAtTime(500,t+.09);bp.Q.value=.8;
-  const ng=c.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.09);
-  n.connect(bp);bp.connect(ng);ng.connect(this.master);n.start(t);n.stop(t+.1);
-  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);
-  const og=c.createGain();og.gain.setValueAtTime(.32,t);og.gain.exponentialRampToValueAtTime(.001,t+.13);
-  o.connect(og);og.connect(this.master);o.start(t);o.stop(t+.14);
-  return true;
  }
  shot(gun){
   window.BridgeMusic?.duck();
