@@ -201,6 +201,7 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
 #cgView{z-index:50;background:#000}
 #cgVideo{
   width:100%;height:100%;object-fit:cover;display:block;
+  filter:contrast(1.08) saturate(1.15) brightness(1.02);
 }
 #cgView .cg-skip{
   position:absolute;bottom:24px;right:24px;
@@ -260,13 +261,30 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
   background:linear-gradient(180deg,rgba(20,28,40,.9),rgba(8,12,20,.95));
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:18px;
-  opacity:0;transform:scale(.3) rotateY(90deg);
+  opacity:0;transform:translateY(60px) scale(.85);
+  transition:box-shadow .3s;
 }
 #result.reveal .item-card{
-  animation:itemPop .7s cubic-bezier(.3,1.5,.5,1) forwards;
+  animation:itemPop .65s cubic-bezier(.22,1.4,.36,1) forwards;
 }
 @keyframes itemPop{
-  to{opacity:1;transform:scale(1) rotateY(0)}
+  0%{opacity:0;transform:translateY(60px) scale(.85)}
+  60%{opacity:1;transform:translateY(-8px) scale(1.03)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+#result.reveal .item-name{
+  animation:nameUp .5s ease .35s both;
+}
+@keyframes nameUp{
+  from{opacity:0;transform:translateY(12px);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+#result.reveal .item-tag{
+  animation:tagIn .4s ease .25s both;
+}
+@keyframes tagIn{
+  from{opacity:0;letter-spacing:8px}
+  to{opacity:1;letter-spacing:3px}
 }
 .item-card.r-common{border-color:#4a5868;box-shadow:0 0 20px rgba(90,102,117,.3)}
 .item-card.r-rare{border-color:var(--blue);box-shadow:0 0 30px rgba(74,158,255,.45)}
@@ -352,13 +370,6 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
 .dbtn:hover{background:rgba(201,160,60,.15)}
 .dbtn.solid{background:linear-gradient(180deg,var(--gold),#8a6a20);color:#1a1408}
 .hint{font-size:11px;color:var(--txt3);margin-top:6px;line-height:1.7}
-.gbox{
-  background:rgba(0,0,0,.4);border:1px solid #2a3a4d;
-  border-left:3px solid var(--gold);
-  padding:12px 16px;margin-bottom:10px;
-}
-.gbox .gt{font-size:12px;color:var(--gold2);letter-spacing:2px;margin-bottom:6px}
-.gbox .gm{font-size:13px;color:var(--txt);line-height:1.7}
 
 #toast{
   position:fixed;bottom:50px;left:50%;transform:translateX(-50%);
@@ -377,12 +388,37 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
   .drawer{width:100%}
   .corner{display:none}
 }
-/* 部署版：仅保留蚀金玫瑰奖池与曼德尔砖入口 */
+
+/* ===== 首次加载进度遮罩 ===== */
+#bootmask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 50% 38%,#14181d 0%,#07090b 72%);color:#e9edf3;
+font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;transition:opacity .55s ease}
+#bootmask.boot-hide{opacity:0;pointer-events:none}
+#bootmask .boot-box{width:min(78vw,420px);text-align:center;padding:0 10px}
+#bootmask .boot-logo{width:52px;height:52px;margin:0 auto 18px;border-radius:12px;
+background:linear-gradient(145deg,#c9a15e,#8a6a33 55%,#5d4520);display:flex;align-items:center;justify-content:center;
+font-weight:700;color:#0b0d10;font-size:20px;letter-spacing:1px;
+box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 40px rgba(216,178,106,.18)}
+#bootmask .boot-title{font-size:15px;letter-spacing:.16em;color:#d8b26a;margin-bottom:14px}
+#bootmask .boot-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+#bootmask .boot-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#8a6a33,#e6c88a);transition:width .25s ease}
+#bootmask .boot-pct{margin-top:10px;font-size:13px;color:#9aa4b2;letter-spacing:.08em}
+#bootmask .boot-tip{margin-top:7px;font-size:11px;line-height:1.7;color:#5d6673}
+
+/* 线上版：仅保留蚀金玫瑰奖池与曼德尔砖入口 */
 .shop-tab:not(.on){display:none!important}
 .lm-item:nth-child(1),.lm-item:nth-child(2),.lm-item:nth-child(4){display:none!important}
 </style>
 </head>
 <body>
+<div id="bootmask"><div class="boot-box">
+ <div class="boot-logo">△</div>
+ <div class="boot-title">正在下载关键组件</div>
+ <div class="boot-bar"><i id="bootfill"></i></div>
+ <div class="boot-pct" id="bootpct">0%</div>
+ <div class="boot-tip">首次进入需下载约 10 MB，完成后会缓存，下次秒开</div>
+</div></div>
+
 
 <!-- ===== 商城视图 ===== -->
 <div class="view active" id="shop">
@@ -395,7 +431,7 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
     <div class="shop-tabs">
       <div class="shop-tab" onclick="switchTab(this)">安魂</div>
       <div class="shop-tab" onclick="switchTab(this)">狂怒</div>
-      <div class="shop-tab" onclick="switchTab(this)">夜莺戎卫</div>
+      <div class="shop-tab" onclick="switchTab(this)">凌霄戍卫</div>
       <div class="shop-tab" onclick="switchTab(this)">水墨云图</div>
       <div class="shop-tab on" onclick="switchTab(this)">蚀金玫瑰</div>
     </div>
@@ -460,7 +496,7 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
 <div class="view" id="cgView">
   <video id="cgVideo" src="assets/cg.mp4" preload="auto" playsinline muted></video>
   <audio id="bgm" src="assets/dawn.mp3" preload="auto"></audio>
-  <div class="cg-skip" onclick="skipCG()">跳过 &gt;</div>
+  <div class="cg-skip" onclick="skipCG(event)">跳过 &gt;</div>
 </div>
 
 <!-- ===== 结果视图 ===== -->
@@ -505,13 +541,6 @@ body{font-family:"Rajdhani","Segoe UI","Microsoft YaHei",sans-serif;color:var(--
     <div class="dbtn" onclick="loadDemo()">载入示例</div>
     <div class="dbtn" onclick="resetPool()">重置进度</div>
   </div>
-
-  <label style="margin-top:26px">随机分组 · 分成几组</label>
-  <div style="display:flex;gap:10px;align-items:center">
-    <input type="number" id="groupNum" value="4" min="2" max="30">
-    <div class="dbtn solid" onclick="doGroup()">开始分组</div>
-  </div>
-  <div id="groupsOut" style="margin-top:16px"></div>
 </div>
 
 <div id="toast"></div>
@@ -528,34 +557,47 @@ function showView(id){
   $(id).classList.add('active');
 }
 
-/* ===== 音乐控制 ===== */
-let musicPlaying=false;      // 当前是否在播放
+/* ===== 音乐控制（连续播放，抽奖不重置） ===== */
+let musicOn=true;             // 用户开关状态（默认开）
+let autoPausedByHidden=false; // 后台自动暂停标记
 const bgmEl=document.getElementById('bgm');
 bgmEl.loop=true;
+bgmEl.volume=.55;
 
 function setMusicIcon(on){
   $('icoMuted').style.display=on?'none':'block';
   $('icoOn').style.display=on?'block':'none';
   $('musicEntry').classList.toggle('playing',on);
 }
-// 从开头播放（商城手动 / 抽奖都用）
-function startMusic(vol){
-  bgmEl.volume=vol||.5;
-  bgmEl.currentTime=0;
+function playMusic(vol){
+  if(vol!=null)bgmEl.volume=vol;
   const p=bgmEl.play();
-  if(p&&p.catch){p.then(()=>{musicPlaying=true;setMusicIcon(true)}).catch(()=>{})}
-  else{musicPlaying=true;setMusicIcon(true)}
+  if(p&&p.catch){p.then(()=>setMusicIcon(true)).catch(()=>{})}
+  else setMusicIcon(true);
 }
-function stopMusic(){
+function pauseMusic(){
   bgmEl.pause();
-  musicPlaying=false;
   setMusicIcon(false);
 }
-// 商城音乐开关
+// 开关按钮
 function toggleMusic(){
-  if(musicPlaying){stopMusic()}
-  else{startMusic(.5)}
+  musicOn=!musicOn;
+  if(musicOn){playMusic()}
+  else{pauseMusic()}
 }
+// 页面加载后尝试自动播放；被拦则在首次交互时启动
+function tryAutoplay(){
+  if(!musicOn)return;
+  playMusic();
+}
+// 后台切走暂停，回来恢复（开关开着才恢复）
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(!bgmEl.paused){bgmEl.pause();autoPausedByHidden=true}
+  }else{
+    if(musicOn&&autoPausedByHidden){playMusic();autoPausedByHidden=false}
+  }
+});
 
 /* ===== 名单 ===== */
 function restore(){
@@ -611,21 +653,23 @@ function playCG(){
   const cg=$('cgView');
   v.currentTime=0;
   v.muted=true;
-  // 播放CG视频（静音，音乐由主题曲播放）
+  // 播放CG视频（静音，音乐连续播放不重置）
   const p=v.play();
   if(p&&p.catch){p.catch(()=>{v.play()})}
-  // 抽奖强制触发音乐：从开头低沉慢慢推进
-  startMusic(.6);
+  // 若音乐开关开着但当前没在播（例如首次抽奖前没交互过），这里启动
+  if(musicOn&&bgmEl.paused)playMusic(.55);
   // 2秒后显示跳过按钮
   cg.classList.remove('show-skip');
   setTimeout(()=>cg.classList.add('show-skip'),2000);
-  // 视频结束（音乐继续，结果页继续播放）
+  // 视频结束，音乐继续进结果页
   v.onended=()=>showResult();
 }
-function skipCG(){
+function skipCG(e){
+  // 阻止冒泡：避免点跳过按钮的同一次点击被结果页全局监听立刻关掉
+  if(e)e.stopPropagation();
   const v=$('cgVideo');
   v.pause();
-  // 跳过CG，音乐继续，进结果页
+  // 跳过CG只跳过动画，仍然展示抽到的人
   showResult();
 }
 
@@ -653,8 +697,8 @@ function showResult(){
 function backToShop(){
   pendingResult=null;
   showView('shop');
-  // 结果展示完，音乐停止
-  stopMusic();
+  // 音乐连续播放，不停止（由开关控制）
+  if(musicOn&&bgmEl.paused)playMusic();
 }
 
 /* 结果页点击空白/卡片后返回 */
@@ -670,22 +714,6 @@ document.addEventListener('click',e=>{
     }
   }
 });
-
-/* ===== 分组 ===== */
-function doGroup(){
-  if(pool.length<2){toast('名单太少');return}
-  const n=Math.min(parseInt($('groupNum').value)||4,pool.length);
-  const a=[...pool];
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  const gs=Array.from({length:n},()=>[]);
-  a.forEach((nm,i)=>gs[i%n].push(n));
-  $('groupsOut').innerHTML=gs.map((g,i)=>
-    `<div class="gbox"><div class="gt">第 ${i+1} 组 · ${g.length}人</div><div class="gm">${g.map(esc).join('、')}</div></div>`
-  ).join('');
-}
 
 /* ===== 抽屉 ===== */
 function openDrawer(){
@@ -723,7 +751,60 @@ function toast(msg){
 }
 
 restore();
-setMusicIcon(false);
+setMusicIcon(true);
+tryAutoplay();
+// 浏览器拦截自动播放时，第一次交互（点/键/触屏）启动音乐
+document.addEventListener('click',function kick(){
+  if(musicOn&&bgmEl.paused)playMusic();
+},{once:true});
+document.addEventListener('keydown',function kickK(){
+  if(musicOn&&bgmEl.paused)playMusic();
+},{once:true});
+</script>
+<script>
+(function(){
+  try{
+    var MASK=document.getElementById('bootmask');
+    if(!MASK){return;}
+    var fill=document.getElementById('bootfill'),pct=document.getElementById('bootpct');
+    if(!fill||!pct){return;}
+    var urls=['assets/bg.jpg','assets/cg.mp4','assets/dawn.mp3'];
+    var total=0,loaded=0,done=0,closed=false,SIZE={},POS={};
+    function paint(){
+      if(closed){return;}
+      var p=total>0?Math.min(99,Math.floor(loaded/total*100)):0;
+      fill.style.width=p+'%';pct.textContent=p+'%';
+    }
+    function close(){
+      if(closed){return;}closed=true;
+      fill.style.width='100%';pct.textContent='100%';
+      setTimeout(function(){
+        MASK.classList.add('boot-hide');
+        setTimeout(function(){try{MASK.remove();}catch(e){}},600);
+      },260);
+    }
+    urls.forEach(function(u){
+      var x=new XMLHttpRequest();
+      x.open('GET',u,true);x.responseType='blob';
+      x.onprogress=function(e){
+        if(!e.lengthComputable){return;}
+        if(!SIZE[u]){SIZE[u]=e.total;total+=e.total;}
+        var prev=POS[u]||0,d=e.loaded-prev;
+        if(d>0){loaded+=d;}
+        POS[u]=e.loaded;
+        paint();
+      };
+      x.onload=function(){done++;if(done>=urls.length){close();}};
+      x.onerror=function(){done++;if(done>=urls.length){close();}};
+      x.ontimeout=function(){done++;if(done>=urls.length){close();}};
+      x.timeout=150000;
+      x.send();
+    });
+    setTimeout(function(){if(!closed){close();}},180000);
+  }catch(e){
+    try{var m=document.getElementById('bootmask');if(m){m.remove();}}catch(x){}
+  }
+})();
 </script>
 </body>
 </html>
