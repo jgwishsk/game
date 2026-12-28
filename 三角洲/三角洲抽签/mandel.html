@@ -245,6 +245,10 @@ transition:width .18s linear}
 #bootmask .boot-pct{margin-top:10px;font-size:13px;color:#9aa4b2;letter-spacing:.08em}
 #bootmask .boot-sub{margin-top:5px;font-size:11px;color:#6b7583;letter-spacing:.04em}
 #bootmask .boot-tip{margin-top:8px;font-size:11px;line-height:1.7;color:#5d6673}
+/* 静态封面缓慢推近，替代视频背景 */
+#coverBg{object-fit:cover;animation:coverPan 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes coverPan{0%{transform:scale(1.02) translate3d(0,0,0)}
+100%{transform:scale(1.12) translate3d(-1.2%,-1.2%,0)}}
 </style>
 </head>
 <body>
@@ -253,14 +257,14 @@ transition:width .18s linear}
  <div class="boot-title">正在下载关键组件</div>
  <div class="boot-bar"><i id="bootfill"></i></div>
  <div class="boot-pct" id="bootpct">0%</div>
- <div class="boot-sub" id="bootsub">0.00 / 0.29 MB</div>
+ <div class="boot-sub" id="bootsub">0.00 / 0.27 MB</div>
  <div class="boot-tip">首次进入需下载约 0.3 MB，完成后浏览器会缓存，下次秒开</div>
 </div></div>
 
 
 <!-- ===== 主页面 ===== -->
 <div class="view active" id="cover">
-  <video id="coverBg" src="assets/mandel_cover.mp4?v=5" poster="assets/cover_poster.webp" autoplay loop muted playsinline preload="auto"></video>
+  <img id="coverBg" src="assets/cover_poster.webp" alt="">
 
   <div class="back-to-shop" onclick="location.href='index.html'">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
@@ -511,10 +515,11 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
     if(!MASK){return;}
     var fill=document.getElementById('bootfill'),pct=document.getElementById('bootpct'),sub=document.getElementById('bootsub');
     if(!fill||!pct){return;}
-    var ITEMS=[['assets/cover_poster.webp',35912],['assets/mandel_bgm.mp3',270747]];
+    var ITEMS=[[['assets/cover_poster.webp',59256],['assets/mandel_bgm.mp3',225387]]];
+    var QUIET=['assets/mandel_single.mp4?v=5'];
     var TOTAL=0,i;
     for(i=0;i<ITEMS.length;i++){TOTAL+=ITEMS[i][1];}
-    var loaded=0,shown=0,done=0,closed=false,t0=(new Date()).getTime();
+    var loaded=0,shown=0,done=0,closed=false,t0=(new Date()).getTime(),CG=null;
     function paint(){
       if(closed){return;}
       var p=TOTAL>0?Math.floor(loaded/TOTAL*100):0;
@@ -528,20 +533,45 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
         sub.textContent=l.toFixed(2)+' / '+t.toFixed(2)+' MB';
       }
     }
+    function wake(){
+      try{
+        if(CG){
+          var v=document.getElementById('cgVideo');
+          if(v){ v.src=URL.createObjectURL(CG); v.load(); }
+        }
+      }catch(e){}
+      try{
+        var a=document.getElementById('bgm');
+        if(a){ a.preload='auto'; a.load(); }
+      }catch(e){}
+      setTimeout(function(){
+        try{
+          var a2=document.getElementById('bgm');
+          var me=document.getElementById('musicEntry');
+          if(a2&&a2.paused&&me&&me.classList.contains('playing')&&typeof playMusic==='function'){ playMusic(); }
+        }catch(e){}
+      },1500);
+      if(QUIET.length){
+        setTimeout(function(){
+          QUIET.forEach(function(u){ try{fetch(u,{cache:'force-cache'});}catch(e){} });
+        },1200);
+      }
+    }
     function close(){
       if(closed){return;}
       closed=true;
-      var wait=900-((new Date()).getTime()-t0);
+      var wait=800-((new Date()).getTime()-t0);
       if(wait<0){wait=0;}
       setTimeout(function(){
         fill.style.width='100%';pct.textContent='100%';
         setTimeout(function(){
           MASK.classList.add('boot-hide');
-          setTimeout(function(){try{MASK.remove();}catch(e){}},560);
-        },200);
+          setTimeout(function(){try{MASK.remove();}catch(e){}},520);
+        },180);
+        wake();
       },wait);
     }
-    ITEMS.forEach(function(it){
+    ITEMS.forEach(function(it,idx){
       var x=new XMLHttpRequest();
       x.open('GET',it[0],true);
       x.responseType='blob';
@@ -554,6 +584,7 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
       x.onload=function(){
         if(!it[3]){
           it[3]=1;
+          if(idx===1&&it[0].indexOf('cg.mp4')>=0){CG=x.response;}
           var rest=it[1]-(it[2]||0);
           if(rest>0){loaded+=rest;}
           if(loaded>TOTAL){loaded=TOTAL;}
@@ -567,7 +598,7 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
       x.timeout=120000;
       x.send();
     });
-    setTimeout(function(){if(!closed){close();}},90000);
+    setTimeout(function(){if(!closed){close();}},120000);
   }catch(e){
     try{var m=document.getElementById('bootmask');if(m){m.remove();}}catch(x){}
   }
