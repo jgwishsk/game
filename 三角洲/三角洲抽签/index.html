@@ -418,8 +418,8 @@ transition:width .18s linear}
  <div class="boot-title">正在下载关键组件</div>
  <div class="boot-bar"><i id="bootfill"></i></div>
  <div class="boot-pct" id="bootpct">0%</div>
- <div class="boot-sub" id="bootsub">0.00 / 1.30 MB</div>
- <div class="boot-tip">首次进入需下载约 1.3 MB（已压缩），完成后浏览器会缓存，下次秒开</div>
+ <div class="boot-sub" id="bootsub">0.00 / 2.50 MB</div>
+ <div class="boot-tip">首次进入需下载约 2.5 MB，完成后浏览器会缓存，下次秒开</div>
 </div></div>
 
 
@@ -497,8 +497,8 @@ transition:width .18s linear}
 
 <!-- ===== CG视频视图 ===== -->
 <div class="view" id="cgView">
-  <video id="cgVideo" src="assets/cg.mp4" preload="none" playsinline muted></video>
-  <audio id="bgm" src="assets/dawn.mp3" preload="none"></audio>
+  <video id="cgVideo" src="assets/cg.mp4" preload="auto" playsinline muted></video>
+  <audio id="bgm" src="assets/dawn.mp3" preload="auto"></audio>
   <div class="cg-skip" onclick="skipCG(event)">跳过 &gt;</div>
 </div>
 
@@ -771,8 +771,7 @@ document.addEventListener('keydown',function kickK(){
     if(!MASK){return;}
     var fill=document.getElementById('bootfill'),pct=document.getElementById('bootpct'),sub=document.getElementById('bootsub');
     if(!fill||!pct){return;}
-    var ITEMS=[['assets/bg.webp',188870],['assets/cg.mp4',1174402]];
-    var QUIET=[];
+    var ITEMS=[['assets/bg.webp',188870],['assets/cg.mp4',2436581]];
     var TOTAL=0,i;
     for(i=0;i<ITEMS.length;i++){TOTAL+=ITEMS[i][1];}
     var loaded=0,shown=0,done=0,closed=false,t0=(new Date()).getTime();
@@ -789,20 +788,6 @@ document.addEventListener('keydown',function kickK(){
         sub.textContent=l.toFixed(2)+' / '+t.toFixed(2)+' MB';
       }
     }
-    function after(){
-      try{
-        ['cgVideo','coverBg'].forEach(function(id){
-          var v=document.getElementById(id);
-          if(v){ try{v.preload='auto'; v.load(); var pr=v.play(); if(pr&&pr.catch){pr.catch(function(){});} }catch(e){} }
-        });
-        var a=document.getElementById('bgm');
-        if(a){ try{a.preload='auto'; a.load(); var pr2=a.play(); if(pr2&&pr2.catch){pr2.catch(function(){});} }catch(e){} }
-      }catch(e){}
-      if(!QUIET.length){return;}
-      setTimeout(function(){
-        QUIET.forEach(function(u){ try{fetch(u,{cache:'force-cache'});}catch(e){} });
-      },2000);
-    }
     function close(){
       if(closed){return;}
       closed=true;
@@ -814,7 +799,6 @@ document.addEventListener('keydown',function kickK(){
           MASK.classList.add('boot-hide');
           setTimeout(function(){try{MASK.remove();}catch(e){}},560);
         },200);
-        after();
       },wait);
     }
     ITEMS.forEach(function(it){
