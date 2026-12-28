@@ -775,7 +775,7 @@ document.addEventListener('keydown',function kickK(){
     if(!MASK){return;}
     var fill=document.getElementById('bootfill'),pct=document.getElementById('bootpct'),sub=document.getElementById('bootsub');
     if(!fill||!pct){return;}
-    var ITEMS=[[['assets/bg.webp',172518],['assets/cg.mp4',263870]]];
+    var ITEMS=[['assets/bg.webp',172518],['assets/cg.mp4',263870]];
     var QUIET=[];
     var TOTAL=0,i;
     for(i=0;i<ITEMS.length;i++){TOTAL+=ITEMS[i][1];}
@@ -844,7 +844,7 @@ document.addEventListener('keydown',function kickK(){
       x.onload=function(){
         if(!it[3]){
           it[3]=1;
-          if(idx===1&&it[0].indexOf('cg.mp4')>=0){CG=x.response;}
+          if(it[0].indexOf('cg.mp4')>=0){CG=x.response;}
           var rest=it[1]-(it[2]||0);
           if(rest>0){loaded+=rest;}
           if(loaded>TOTAL){loaded=TOTAL;}
