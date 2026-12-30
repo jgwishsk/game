@@ -4,25 +4,33 @@
  if(!window.BridgeGame||!window.BridgeCore)return;
  const g=BridgeGame,S=g.state,C=BridgeCore,$=id=>document.getElementById(id);
  const canvas=$('game');
+ const _st=document.createElement('style');
+ _st.textContent='#df-operators .character-card.locked{opacity:.62}#df-operators .character-card.locked small{color:#ffcf9d}';
+ document.head.appendChild(_st);
 
  const OPS=[
   {id:'vyron',name:'威龙',tag:'突击 · 磁吸炸弹',art:'assets/operators/team-vyron.webp',
-   skill:'磁吸炸弹',key:'Q',cd:15,hp:20,armor:20,dmg:1.05,
-   desc:'左键投出磁吸炸弹；准星压住敌人可吸附其身，2 秒后起爆。'},
+   skill:'磁吸炸弹',key:'Q',cd:15,price:0,hp:20,armor:20,dmg:1.05,
+   desc:'左键投出磁吸炸弹；准星压住敌人可吸附其身，1.1 秒后起爆并波及周边。'},
   {id:'uluru',name:'乌鲁鲁',tag:'工程 · 燃烧弹',art:'assets/operators/team-uluru.webp',
-   skill:'燃烧弹',key:'Q',cd:15,hp:40,armor:30,dmg:1,
-   desc:'左键把燃烧弹扔到准星位置，落地铺出 6 秒火墙，站进去的敌兵会被烧倒。'},
+   skill:'燃烧弹',key:'Q',cd:15,price:2500,hp:40,armor:30,dmg:1,
+   desc:'左键把燃烧弹扔到准星位置，落地三段火墙，站进去的敌兵持续被烧倒。'},
   {id:'luna',name:'露娜',tag:'侦察 · 电箭',art:'assets/operators/cast-luna.webp',
-   skill:'电箭',key:'Q',cd:15,hp:0,armor:10,dmg:1.1,
-   desc:'左键射出电箭，命中点周围放电，范围内敌兵连续麻痹倒地。'},
+   skill:'电箭',key:'Q',cd:15,price:4000,hp:0,armor:10,dmg:1.1,
+   desc:'左键射出电箭，命中点两段放电，范围内敌兵连续麻痹倒地。'},
   {id:'shepherd',name:'牧羊人（老黑）',tag:'重装 · 高爆手雷',art:'assets/operators/field-shepherd.webp',
-   skill:'高爆手雷',key:'Q',cd:15,hp:50,armor:40,dmg:1,
+   skill:'高爆手雷',key:'Q',cd:15,price:3000,hp:50,armor:40,dmg:1,
    desc:'左键把手雷扔到准星位置，1.6 秒后大范围爆炸，范围内全清。'},
   {id:'stinger',name:'蜂医',tag:'支援 · 医疗无人机',art:'assets/operators/field-stinger.webp',
-   skill:'医疗无人机',key:'Q',cd:15,hp:30,armor:15,dmg:.95,
+   skill:'医疗无人机',key:'Q',cd:15,price:3500,hp:30,armor:15,dmg:.95,
    desc:'左键放出医疗无人机，在你所在位置持续回血修甲 5 秒。'}
  ];
- let cur=OPS[0], aiming=false, cd=0, fx=[], lastRun=null, applied=false, last=performance.now();
+ const ownedKey='exec-toy-operators-v1';
+ let owned=new Set(['vyron']);
+ try{const o=JSON.parse(localStorage.getItem(ownedKey));if(Array.isArray(o))for(const id of o)if(OPS.some(x=>x.id===id))owned.add(id);}catch{}
+ const saveOwned=()=>{try{localStorage.setItem(ownedKey,JSON.stringify([...owned]));}catch{}};
+ const isOwned=id=>owned.has(id);
+ let cur=OPS.find(x=>owned.has(x.id))||OPS[0], aiming=false, cd=0, fx=[], lastRun=null, applied=false, last=performance.now();
  let audio=null;
 
  /* ---------- 大厅：替换干员选择 ---------- */
@@ -32,19 +40,32 @@
  bar.id='df-operators';
  bar.style.cssText='display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px';
  (grid&&grid.parentNode?grid.parentNode:document.body).insertBefore(bar,grid?grid.nextSibling:null);
+ const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
  function renderCards(){
   bar.innerHTML='';
   for(const op of OPS){
+   const locked=!owned.has(op.id);
    const b=document.createElement('button');
-   b.className='character-card'+(op.id===cur.id?' selected':'');
+   b.className='character-card'+(op.id===cur.id?' selected':'')+(locked?' locked':'');
    b.style.cssText='padding:0;overflow:hidden;text-align:left';
-   b.innerHTML='<img src="'+op.art+'" alt="" style="width:100%;height:86px;object-fit:cover;object-position:50% 22%">'+
+   b.innerHTML='<img data-src="'+op.art+'" src="'+BLANK+'" alt="" style="width:100%;height:86px;object-fit:cover;object-position:50% 22%">'+
     '<div style="padding:6px 8px"><b style="display:block;font-size:13px">'+op.name+'</b>'+
-    '<small style="display:block;font-size:11px;opacity:.8">'+op.tag+'</small></div>';
-   b.onclick=()=>{cur=op;renderCards();try{g.selectCharacter('basic');}catch(e){};hintLobby();};
+    '<small style="display:block;font-size:11px;opacity:.8">'+(locked?'🔒 ¥'+op.price:op.tag)+'</small></div>';
+   const load=()=>{const i=b.querySelector('img');if(i.dataset.src){i.src=i.dataset.src;delete i.dataset.src;}};
+   b.addEventListener('mouseenter',load,{once:true});
+   b.addEventListener('focus',load,{once:true});
+   b.onclick=()=>{
+    if(locked){
+     if(!g.campaign.spend(op.price)){g.notice('资金不足，无法解锁 '+op.name,3);return;}
+     owned.add(op.id);saveOwned();g.notice('已解锁 '+op.name,3);
+    }
+    cur=op;renderCards();try{g.selectCharacter('basic');}catch(e){};hintLobby();
+   };
+   if(op.id===cur.id)load();
    bar.appendChild(b);
   }
  }
+ function unlockAll(){for(const op of OPS)owned.add(op.id);saveOwned();renderCards();}
  function hintLobby(){
   const box=document.querySelector('.loot-risk');
   if(box)box.textContent=cur.name+'：'+cur.desc;
@@ -115,13 +136,13 @@
    beep(foe?900:520,.06,.05);
    notice(foe?'磁吸炸弹已贴在目标身上 · 2 秒后起爆':'磁吸炸弹已贴地 · 2 秒后起爆');
   }else if(cur.id==='uluru'){
-   fx.push({kind:'fire',t:6,x:p.x,y:p.y,tick:0});
+   fx.push({kind:'fire',t:3.15,x:p.x,y:p.y,tick:1.05});
    beep(260,.18,.06,'sawtooth');
-   notice('燃烧弹已投出 · 火墙持续 6 秒');
+   notice('燃烧弹已投出 · 三段火墙覆盖目标点');
   }else if(cur.id==='luna'){
-   fx.push({kind:'zap',t:1.8,x:p.x,y:p.y,tick:0});
+   fx.push({kind:'zap',t:2.3,x:p.x,y:p.y,tick:1.15});
    beep(1400,.12,.05,'sawtooth');beep(1000,.12,.04,'sawtooth');
-   notice('电箭已射出 · 命中点放电');
+   notice('电箭已射出 · 命中点两段放电');
   }else if(cur.id==='stinger'){
    fx.push({kind:'heal',t:5,x:S.x||0,y:S.y||0});
    beep(760,.2,.04,'sine');
@@ -139,9 +160,9 @@
   if(!run){lastRun=null;applied=false;return;}
   if(run.id===lastRun&&applied)return;
   lastRun=run.id;applied=true;
-  const base=S.maxHp||100;
-  S.maxHp=150;S.hp=150;
-  S.maxArmor=Math.round((S.maxArmor||75)*1.4)+cur.armor;S.armor=S.maxArmor;
+  const st=BridgeCampaignModel.stats(g.campaign.profile);
+  S.maxHp=st.maxHp+cur.hp;S.hp=S.maxHp;
+  S.maxArmor=st.maxArmor+cur.armor;S.armor=S.maxArmor;
   S.damageMultiplier=(S.damageMultiplier||1)*cur.dmg;
   notice(cur.name+' 出战 · 生命 '+Math.round(S.maxHp)+' / 护甲 '+Math.round(S.maxArmor)+' / 技能 '+cur.skill);
  }
@@ -210,9 +231,9 @@
     if(!f.el)f.el=zoneEl('radial-gradient(circle,rgba(255,150,40,.75),rgba(220,60,20,.35))',190,'燃烧');
     f.el.style.left=scr.x+'px';f.el.style.top=scr.y+'px';
     f.el.style.opacity=f.t<1?f.t:1;
-    if(f.tick<=0){f.tick=.45;
+    if(f.tick<=0){f.tick=1.05;
      for(const e of S.enemies){if(e.dead||e.escaped)continue;
-      if(Math.hypot(e.x-f.x,e.y-f.y)<115)hit(e);}
+      if(Math.hypot(e.x-f.x,e.y-f.y)<130)kill(e);}
      beep(180,.08,.03,'sawtooth');
     }
    }else if(f.kind==='zap'){
@@ -220,9 +241,9 @@
     if(!f.el)f.el=zoneEl('radial-gradient(circle,rgba(120,200,255,.7),rgba(40,110,255,.28))',160,'电');
     f.el.style.left=scr.x+'px';f.el.style.top=scr.y+'px';
     f.el.style.opacity=Math.max(0,f.t);
-    if(f.tick<=0){f.tick=.4;
+    if(f.tick<=0){f.tick=1.15;
      for(const e of S.enemies){if(e.dead||e.escaped)continue;
-      if(Math.hypot(e.x-f.x,e.y-f.y)<105)hit(e);}
+      if(Math.hypot(e.x-f.x,e.y-f.y)<115)kill(e);}
      beep(1500,.05,.05,'sawtooth');
     }
    }else if(f.kind==='grenade'){
@@ -250,5 +271,8 @@
   requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
- window.BridgeDF={operators:OPS,current:()=>cur,arm,state(){return{aiming,cd,fx:fx.length,op:cur.id};}};
+ window.BridgeDF={operators:OPS,current:()=>cur,arm,unlockAll,
+  isOwned:id=>owned.has(id),get owned(){return [...owned];},
+  setOwned(arr){owned=new Set(arr.filter(x=>OPS.some(o=>o.id===x)));if(!owned.has(cur.id))cur=OPS.find(o=>owned.has(o.id))||OPS[0];saveOwned();renderCards();},
+  state(){return{aiming,cd,fx:fx.length,op:cur.id};}};
 })();

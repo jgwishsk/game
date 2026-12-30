@@ -143,7 +143,7 @@
    caster=visible.find(e=>!e.incident&&!e.task&&!e.required&&['patrol','guard','elite'].includes(e.role));
    if(caster){
     const key=['magnet','shock','fire'][(sequence+r.index)%3];arm(caster,key);
-    caster.skin='field-'+kit[key].actor;caster.specialist=true;caster.label=kit[key].name;
+    caster.skin='field-'+kit[key].actor;caster.specialist=true;caster.label=kit[key].name;window.BridgeOperators?.ensure(caster.skin);
    }
   }
   if(caster)begin(caster);

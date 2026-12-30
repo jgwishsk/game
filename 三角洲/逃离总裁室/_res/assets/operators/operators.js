@@ -1,5 +1,6 @@
 (function(){
- const catalog=Object.fromEntries(BRIDGE_OPERATOR_DATA.map(m=>{const raw=atob(m.alpha),alpha=Uint8Array.from(raw,c=>c.charCodeAt(0)),image=new Image();image.src=m.src;return[m.id,{...m,alpha,image}];}));
+ const catalog=Object.fromEntries(BRIDGE_OPERATOR_DATA.map(m=>{const raw=atob(m.alpha),alpha=Uint8Array.from(raw,c=>c.charCodeAt(0)),image=new Image();return[m.id,{...m,alpha,image}];}));
+ function ensureCatalog(id){const m=catalog[id];if(!m)return Promise.resolve();if(!m.image.src){m.image.src=m.src;}return BridgeCore.loadImage(m.image);}
  function parts(e){const m=catalog[e.skin],h=e.h,w=h*m.w/m.h,left=e.x-w/2,top=e.y-h,bob=e.moving?Math.sin(e.phase*2)*h*.008:0,step=e.moving?Math.sin(e.phase)*h*.025:0,hip=m.h*.53;
   return[{sx:0,sy:0,sw:m.w,sh:hip,x:left+(e.brain==='aim'?-h*.012:0),y:top+bob,w,h:h*.53},
    {sx:0,sy:hip,sw:m.w/2,sh:m.h-hip,x:left-step,y:top+h*.53+bob,w:w/2,h:h*.47-bob},
@@ -13,13 +14,15 @@
   if(e.fireFlash>0){c.fillStyle='#ffe3a0';c.beginPath();c.moveTo(p.x-3,p.y);c.lineTo(p.x+e.h*.15,p.y-e.h*.07);c.lineTo(p.x+e.h*.08,p.y);c.lineTo(p.x+e.h*.15,p.y+e.h*.07);c.closePath();c.fill();}
   if(e.flash>0){c.save();c.globalAlpha=.4;c.strokeStyle='#fff3d5';c.lineWidth=1.2;c.beginPath();c.arc(e.x,e.y-e.h*.6,e.h*.2,0,6.29);c.stroke();c.restore();}
  }
- window.BridgeOperators={catalog,parts,hit,anchors,draw,ready:()=>Promise.all(Object.values(catalog).map(m=>BridgeCore.loadImage(m.image)))};
+ window.BridgeOperators={catalog,parts,hit,anchors,draw,ready:()=>Promise.resolve(),ensure:ensureCatalog};
  const api=window.BridgeOperators,normal={...api},poses=window.FieldMotion;
  for(const entry of Object.values(poses)){
-  entry.image=new Image();entry.image.src=entry.src;
+  entry.image=new Image();
   for(const k in entry.hits)entry.hits[k]=Uint8Array.from(atob(entry.hits[k]),v=>v.charCodeAt(0));
  }
- api.ready=()=>Promise.all([normal.ready(),...Object.values(poses).map(a=>BridgeCore.loadImage(a.image))]);
+ function ensureAtlas(key){const a=poses[key];if(!a)return Promise.resolve();if(!a.image.src)a.image.src=a.src;return BridgeCore.loadImage(a.image);}
+ api.ready=()=>Promise.resolve();
+ api.ensure=skin=>{if(skin&&skin.indexOf('field-')===0)return ensureAtlas(skin);return ensureCatalog(skin);};
  function motion(e){
   const atlas=e.incident&&poses[e.skin];if(!atlas)return null;
   const aiming=e.brain==='aim'||e.fireFlash>0;
@@ -46,6 +49,7 @@
   if(!e.incident)return normal.draw(c,e);
   const m=motion(e);
   if(!m){for(const a of normal.parts(e))c.drawImage(catalog[e.skin].image,a.sx,a.sy,a.sw,a.sh,a.x,a.y,a.w,a.h);return;}
+  if(!m.atlas.image.complete)return normal.draw(c,e);
   c.save();c.translate(e.x,e.y);c.scale(m.scale*m.dir,m.scale);c.translate(-m.anchor,-347);
   c.drawImage(m.atlas.image,m.index%3*360,Math.floor(m.index/3)*360,360,360,0,0,360,360);
   if(e.fireFlash>.075){c.fillStyle='#ffeba1';c.shadowColor='#ff8021';c.shadowBlur=15;c.beginPath();c.moveTo(264,70);c.lineTo(311,55);c.lineTo(272,79);c.fill();}

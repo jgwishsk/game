@@ -3,7 +3,8 @@
  const $=id=>document.getElementById(id);
  const KEYS=[
   'exec-toy-owned-v1','exec-toy-loadout-v1','exec-toy-carry-v1',
-  'exec-toy-campaign-v1','executive-toy-jiahao-v1','exec-toy-awp-v1','exec-toy-boost-v1'
+  'exec-toy-campaign-v1','executive-toy-jiahao-v1','exec-toy-awp-v1','exec-toy-boost-v1',
+  'exec-toy-operators-v1'
  ];
  const b64encode=obj=>btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
   .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

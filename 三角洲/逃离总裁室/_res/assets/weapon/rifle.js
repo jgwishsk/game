@@ -1,4 +1,6 @@
-window.BridgeWeaponArt={images:{},load(){const when=im=>new Promise(res=>{if(im.complete&&im.naturalWidth){res(im);return;}im.onload=()=>res(im);im.onerror=()=>res(im);});return Promise.all([...BRIDGE_CONFIG.weapons,...Object.values(BRIDGE_CONFIG.rewardWeapons||{})].flatMap(g=>['hip','ads'].filter(k=>g[k]).map(async k=>{const img=new Image();img.src=g[k];try{await when(img);if(img.naturalWidth)this.images[g.id+'-'+k]=img;}catch{console.warn(g.name+' '+k+' material unavailable; using labeled placeholder.');}})));},ads(c,gun,x,y,r){const img=this.images[gun.id+'-ads'];if(img)c.drawImage(img,x-r,y-r,r*2,r*2);}};
+window.BridgeWeaponArt={images:{},pending:{},
+ensureGun(gun){if(!gun)return Promise.resolve();return Promise.all(['hip','ads'].filter(k=>gun[k]).map(async k=>{const id=gun.id+'-'+k;if(this.images[id]&&this.images[id].complete)return;let p=this.pending[id];if(p)return p;const img=new Image();img.src=gun[k];p=new Promise(res=>{if(img.complete&&img.naturalWidth){res(img);return;}img.onload=()=>res(img);img.onerror=()=>res(img);});this.pending[id]=p;this.images[id]=img;await p;if(img.naturalWidth)this.images[id]=img;else delete this.images[id];delete this.pending[id];}));},
+load(){return Promise.resolve();},ads(c,gun,x,y,r){const img=this.images[gun.id+'-ads'];if(img&&img.complete&&img.naturalWidth)c.drawImage(img,x-r,y-r,r*2,r*2);}};
 function drawBridgePistol(c,w,h,recoil,reloading,t,gun,flash){
  const s=Math.min(w/1250,h/720)*1.05;
  c.save();
@@ -31,7 +33,8 @@ function drawBridgePistol(c,w,h,recoil,reloading,t,gun,flash){
 window.drawBridgeRifle=function(c,w,h,recoil,reloading,t,gun,flash,aim){
  gun=gun||BRIDGE_CONFIG.weapons[0];
  if(gun.id==='g17'){drawBridgePistol(c,w,h,recoil,reloading,t,gun,flash);return;}
- const original=BridgeWeaponArt.images[gun.id+'-hip'];if(original){
+ BridgeWeaponArt.ensureGun(gun);
+ const original=BridgeWeaponArt.images[gun.id+'-hip'];if(original&&original.complete&&original.naturalWidth){
   // Bottom-edge cropping excludes the source game's HUD. Each muzzle is calibrated on its own cutout.
   const height=Math.min(h*(gun.hipHeight||.48)*(window.BridgeTouch?.active ? .65 : 1),w*(gun.auto?.62:.5)*original.height/original.width),width=height*original.width/original.height;
   const muzzle=gun.muzzle||[.2,.25],left=w*(gun.auto?.535:.56)-width*muzzle[0],drop=reloading?height*(.29+.085*Math.sin(t*7)):0;

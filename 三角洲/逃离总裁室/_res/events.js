@@ -140,6 +140,7 @@
    reaction:a?1.35:2,aimDuration:a?.89:1.2,approachBoost:1.8,
    armorPrize:a?(roll<.04?1:roll<.24?0:-1):-1,speed:e.speed*(a?1.27:1),
    medic:a&&index===2});
+  window.BridgeOperators?.ensure(e.skin);
   if(!a||index===1){
    const key=kind==='bridge'?'fire':kind==='shock'?'shock':'magnet';
    EnemySkills.arm(e,key);
@@ -155,6 +156,7 @@
   }else{
    const pos=C.toWorld({x:S.w*.175,y:S.h*.735},g.base());
    contact={...pos,from:C.toWorld({x:-50,y:S.h*.735},g.base()).x,to:pos.x,skin:'field-'+skin,kind,left:kind==='mouse'?2:1,h:S.h*.184/g.base().scale,until:S.elapsed+45,since:S.elapsed,phase:0};
+   window.BridgeOperators?.ensure(contact.skin);
    g.notice(name+' 到达左侧，'+(S.touch?'点交谈':'按 G 交谈')+'。附近枪声会把对方吓跑。',4);
   }
  }

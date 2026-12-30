@@ -3,13 +3,15 @@
  const api=BridgeOperators,old={...api},actors=window.SkillSheets;
  api.catalog['field-luna']={src:'assets/operators/luna-card.webp'};
  for(const sheet of Object.values(actors)){
-  sheet.image=new Image();sheet.image.src=sheet.src;
+  sheet.image=new Image();
   for(const f in sheet.mask)sheet.mask[f]=Uint8Array.from(atob(sheet.mask[f]),v=>v.charCodeAt(0));
  }
+ function ensureSheet(name){const s=actors[name];if(!s)return Promise.resolve();if(!s.image.src)s.image.src=s.src;return BridgeCore.loadImage(s.image);}
  // The original catalog was already captured by ready(). Keep the new card loadable too.
  api.catalog['field-luna'].image=new Image();
- api.catalog['field-luna'].image.src=api.catalog['field-luna'].src;
- api.ready=()=>Promise.all([old.ready(),...Object.values(actors).map(s=>BridgeCore.loadImage(s.image)),BridgeCore.loadImage(api.catalog['field-luna'].image)]);
+ function ensureLuna(){const l=api.catalog['field-luna'];if(!l)return Promise.resolve();if(!l.image.src)l.image.src=l.src;return BridgeCore.loadImage(l.image);}
+ api.ready=()=>Promise.resolve();
+ api.ensureSheet=ensureSheet;
  function pose(e) {
   const skill=e.casting||e.releasePose, luna=e.skin==='field-luna';
   if(!luna&&!skill)return null;
@@ -24,6 +26,7 @@
  }
  api.draw=(ctx,e)=>{
   const a=pose(e);if(!a)return old.draw(ctx,e);
+  if(a.sheet&&!a.sheet.image.complete){if(!a.sheet.image.src)a.sheet.image.src=a.sheet.src;BridgeCore.loadImage(a.sheet.image);ensureLuna();return old.draw(ctx,e);}
   const {sheet,f,anchor,dir,k}=a;
   ctx.save();ctx.translate(e.x,e.y);ctx.scale(k*dir,k);
   ctx.drawImage(sheet.image,f%4*360,(f>>2)*360,360,360,-anchor,-347,360,360);

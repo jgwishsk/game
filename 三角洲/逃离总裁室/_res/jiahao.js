@@ -179,6 +179,7 @@
  });
  btn.onclick=e=>{if(!e.detail){press();held=false;}};
  window.Jiahao={intercept:()=>gain(8,'拦截'),start,stop,cancel,result,kill,tick,pose,draw,goal,
+  setPoints(n){points=Math.max(0,Math.floor(n||0));try{localStorage.setItem(key,String(points));}catch{}refresh();},
   fire(){cancel();if(points>=30)tracer=.095;},
   available:id=>id!=='barrett'||points>=goal,
   get banner(){return levelTime>0&&!S.touch;},get gold(){return points>=30;},get points(){return points;},get isOpen(){return dialog.open;}};
