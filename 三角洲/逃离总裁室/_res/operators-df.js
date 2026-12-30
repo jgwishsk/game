@@ -20,10 +20,10 @@
    desc:'左键射出电箭，命中点两段放电，范围内敌兵连续麻痹倒地。'},
   {id:'shepherd',name:'牧羊人（老黑）',tag:'重装 · 高爆手雷',art:'assets/operators/field-shepherd.webp',
    skill:'高爆手雷',key:'Q',cd:15,price:3000,hp:50,armor:40,dmg:1,
-   desc:'左键把手雷扔到准星位置，1.6 秒后大范围爆炸，范围内全清。'},
-  {id:'stinger',name:'蜂医',tag:'支援 · 医疗无人机',art:'assets/operators/field-stinger.webp',
-   skill:'医疗无人机',key:'Q',cd:15,price:3500,hp:30,armor:15,dmg:.95,
-   desc:'左键放出医疗无人机，在你所在位置持续回血修甲 5 秒。'}
+   desc:'高爆手雷沿抛物线飞向目标，可贴到敌人身上，延时起爆后冲击波大范围清扫。'},
+  {id:'stinger',name:'蜂医',tag:'支援 · 激素注射',art:'assets/operators/field-stinger.webp',
+   skill:'激素针',key:'Q',cd:15,price:3500,hp:30,armor:15,dmg:.95,
+   desc:'抬起给自己扎一针激素，立即恢复生命与护甲，短时间内持续回血。'}
  ];
  const ownedKey='exec-toy-operators-v1';
  let owned=new Set(['vyron']);
@@ -108,10 +108,13 @@
  function rect(){return canvas.getBoundingClientRect();}
  function toCss(p){const r=rect(),sx=r.width/S.w,sy=r.height/S.h;const q=C.toScreen(p,g.camera());return {x:r.left+q.x*sx,y:r.top+q.y*sy};}
  function worldFromAim(){return C.toWorld(S.aim,g.camera());}
+ function playerPos(){return C.toWorld({x:S.w*.5,y:S.h*.86},g.base());}
+ function place(node,world){const s=toCss(world);node.style.left=s.x+'px';node.style.top=s.y+'px';}
  function playing(){return S.mode==='playing'&&!g.campaign.busy();}
  function enemyUnderAim(){const hit=C.trace(S.scene,S.enemies,worldFromAim());return hit&&(hit.type==='head'||hit.type==='body')&&hit.enemy&&!hit.enemy.dead?hit.enemy:null;}
  function kill(e){try{g.combat.damageEnemy(e,1,'head','df');}catch(err){}}
  function hit(e){try{g.combat.damageEnemy(e,1,'body','df');}catch(err){}}
+ function nuke(e){if(!e||e.dead||e.escaped)return;let guard=6;while(!e.dead&&guard-->0){try{g.combat.damageEnemy(e,1,'head','df');}catch(err){break;}}}
 
  /* ---------- 技能 ---------- */
  function setAim(on){
@@ -123,9 +126,18 @@
  function arm(){
   if(!playing()){notice('现在不能使用技能。');return;}
   if(cd>0){notice(cur.skill+'冷却中 '+Math.ceil(cd)+' 秒');return;}
+  if(cur.id==='stinger'){selfInject();return;}
   if(aiming){setAim(false);return;}
   if(S.phone||S.duck)return;
   setAim(true);
+ }
+ function selfInject(){
+  cd=cur.cd;
+  fx.push({kind:'stim',t:1.3});
+  S.hp=Math.min(S.maxHp||100,(S.hp||0)+18);
+  S.armor=Math.min(S.maxArmor||75,(S.armor||0)+12);
+  beep(760,.2,.04,'sine');
+  notice('激素注射完成 · 生命护甲持续恢复');
  }
  function throwIt(){
   if(!aiming)return;
@@ -143,14 +155,11 @@
    fx.push({kind:'zap',t:2.3,x:p.x,y:p.y,tick:1.15});
    beep(1400,.12,.05,'sawtooth');beep(1000,.12,.04,'sawtooth');
    notice('电箭已射出 · 命中点两段放电');
-  }else if(cur.id==='stinger'){
-   fx.push({kind:'heal',t:5,x:S.x||0,y:S.y||0});
-   beep(760,.2,.04,'sine');
-   notice('医疗无人机已放出 · 持续回血 5 秒');
   }else{
-   fx.push({kind:'grenade',t:1.6,x:p.x,y:p.y});
+   const pp=playerPos();
+   fx.push({kind:'grenade2',phase:'fly',t:.55,flyT:.55,fuse:.95,arc:64,enemy:foe,ox:pp.x,oy:pp.y,tx:p.x,ty:p.y});
    beep(420,.06,.05);
-   notice('高爆手雷已投出 · 1.6 秒后爆炸');
+   notice(foe?'手雷已贴向目标 · 延时起爆':'高爆手雷已投出 · 沿抛物线飞抵目标');
   }
  }
 
@@ -189,6 +198,29 @@
    'font:11px Microsoft YaHei;color:#fff8ee;text-shadow:0 0 6px #000';
   d.textContent=text||'';
   layer.appendChild(d);return d;
+ }
+ function grenadeBody(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a645e,#20261f);box-shadow:0 0 8px #000;pointer-events:none;z-index:61';
+  layer.appendChild(d);return d;
+ }
+ function ringWave(target){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border:3px solid rgba(255,190,110,.85);border-radius:50%;pointer-events:none;z-index:61';
+  place(d,target);layer.appendChild(d);return d;
+ }
+ function stimEl(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,rgba(120,255,180,.5),rgba(40,200,120,.12));display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:61;color:#b6ffd6;font:22px Microsoft YaHei;text-shadow:0 0 8px #000';
+  d.textContent='+';layer.appendChild(d);return d;
+ }
+ function boom(f,target){
+  try{g.combat.explode({x:target.x,y:target.y});}catch(e){}
+  for(const e of S.enemies){if(e.dead||e.escaped||e===f.enemy)continue;
+   if(Math.hypot(e.x-target.x,e.y-target.y)<175)nuke(e);}
+  if(f.enemy&&!f.enemy.dead&&!f.enemy.escaped)nuke(f.enemy);
+  f.ringLife=.6;f.ringEl=ringWave(target);
+  beep(90,.45,.1,'sawtooth');
  }
  function frame(now){
   const dt=Math.min((now-last)/1000,.1);last=now;
@@ -246,27 +278,40 @@
       if(Math.hypot(e.x-f.x,e.y-f.y)<115)kill(e);}
      beep(1500,.05,.05,'sawtooth');
     }
-   }else if(f.kind==='grenade'){
-    if(!f.el)f.el=zoneEl('rgba(255,190,90,.9)',14,'');
-    f.el.style.left=scr.x+'px';f.el.style.top=scr.y+'px';
-    const k=Math.max(0,1-f.t/1.6);
-    f.el.style.transform='scale('+(1+k*.6)+')';
-    if(f.t<=0){
-     try{g.combat.explode({x:f.x,y:f.y});}catch(e){}
-     for(const e of S.enemies){if(e.dead||e.escaped)continue;
-      if(Math.hypot(e.x-f.x,e.y-f.y)<165)kill(e);}
-     beep(90,.4,.1,'sawtooth');
+   }else if(f.kind==='grenade2'){
+    const target=f.enemy&&!f.enemy.dead&&!f.enemy.escaped?{x:f.enemy.x,y:f.enemy.y}:{x:f.tx,y:f.ty};
+    if(f.phase==='fly'){
+     const k=1-Math.max(0,f.t)/f.flyT;
+     const x=f.ox+(target.x-f.ox)*k;
+     const y=f.oy+(target.y-f.oy)*k - f.arc*4*k*(1-k);
+     if(!f.el)f.el=grenadeBody();
+     place(f.el,{x,y});
+     if(f.t<=0){f.phase='fuse';f.t=f.fuse;}
+    }else if(f.phase==='fuse'){
+     place(f.el,target);
+     f.el.style.opacity=f.t>.4?'1':(Math.floor(f.t*10)%2?'1':'.35');
+     if(f.t<=0){f.phase='done';f.t=0;boom(f,target);}
     }
-   }else if(f.kind==='heal'){
-    if(!f.el)f.el=zoneEl('radial-gradient(circle,rgba(120,255,180,.55),rgba(40,200,120,.2))',150,'治疗');
-    f.el.style.left=(rect().left+rect().width*.5)+'px';
-    f.el.style.top=(rect().top+rect().height*.62)+'px';
-    f.el.style.opacity=Math.max(0,f.t);
-    S.hp=Math.min(S.maxHp||100,(S.hp||0)+9*dt);
-    S.armor=Math.min(S.maxArmor||75,(S.armor||0)+7*dt);
+    if(f.ringEl){
+     f.ringLife-=dt;
+     const r=1-Math.max(0,f.ringLife)/.6;
+     f.ringEl.style.transform='scale('+(1+r*2.2)+')';
+     f.ringEl.style.opacity=Math.max(0,1-r);
+     if(f.ringLife<=0){f.ringEl.remove();f.ringEl=null;}
+    }
+   }else if(f.kind==='stim'){
+    const pp=playerPos();
+    if(!f.el)f.el=stimEl();
+    place(f.el,pp);
+    f.el.style.opacity=Math.min(1,f.t*1.5);
+    S.hp=Math.min(S.maxHp||100,(S.hp||0)+14*dt);
+    S.armor=Math.min(S.maxArmor||75,(S.armor||0)+9*dt);
     if(f.t<=0)beep(900,.12,.04,'sine');
    }
-   if(f.t<=0){if(f.el)f.el.remove();fx.splice(i,1);}
+   if(f.t<=0){
+    if(f.ringEl){ if(f.ringLife<=0){f.ringEl.remove();if(f.el)f.el.remove();fx.splice(i,1);} }
+    else { if(f.el)f.el.remove();fx.splice(i,1); }
+   }
   }
   requestAnimationFrame(frame);
  }
