@@ -49,7 +49,8 @@ a.back:hover{border-bottom-color:var(--green-d);}
   <div class="bar"><i id="fill"></i></div>
   <div class="pct" id="pct">0%</div>
   <div class="hint">
-    首次需下载约 81 MB（5 片并行），下完就存在本机，之后再开几乎秒进。<br>加载期间请勿关闭页面。
+    连锁挖矿版约 81 MB，首次加载时间较长，请耐心等待；浏览器会缓存，之后再开很快。<br>
+    加载期间请勿关闭页面，出现游戏画面后即可全屏游玩。
   </div>
   <div class="err" id="err"></div>
   <a class="back" href="../index.html">← 返回启动器</a>
@@ -57,83 +58,73 @@ a.back:hover{border-bottom-color:var(--green-d);}
 <script>
 (function(){
   "use strict";
+  /* 客户端被切成多个小文本分片（每个低于托管平台单文件上限），
+     这里依次下载、原样拼接、还原为单个 HTML 并在本页打开。 */
   var DIR = "online-vm/";
-  var PARTS = ["part1.txt", "part2.txt", "part3.txt", "part4.txt", "part5.txt"];
-  var TOTAL = 81058024;
-  var SOURCES = ["https://gh-proxy.com/https://raw.githubusercontent.com/jgwishsk/game/main/mc/clients/online-vm/", "", "https://cdn.jsdelivr.net/gh/jgwishsk/game@main/mc/clients/online-vm/", "https://raw.githack.com/jgwishsk/game/main/mc/clients/online-vm/"];
-  var CACHE = "mc-epk-v1";
-  var stage=document.getElementById("stage"), fill=document.getElementById("fill"),
-      pct=document.getElementById("pct"), errBox=document.getElementById("err");
-  var got = 0, cachedCnt = 0;
+  /* 多线路：gh-proxy(raw) 实测最快置顶，同源 Pages 与 CDN 兜底；每个请求 25 秒超时换线 */
+  var BASES = [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/jgwishsk/game/main/mc/clients/online-vm/",
+    DIR,
+    "https://cdn.jsdelivr.net/gh/jgwishsk/game@main/mc/clients/online-vm/",
+    "https://raw.githack.com/jgwishsk/game/main/mc/clients/online-vm/"
+  ];
+  function fetchRes(rel, asJson){
+    var idx = 0;
+    function attempt(){
+      if(idx >= BASES.length){ return Promise.reject(new Error("所有线路都失败了：" + rel)); }
+      var base = BASES[idx++];
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, 25000);
+      return fetch(base + rel, {signal: ctrl.signal, cache: "force-cache"}).then(function(r){
+        clearTimeout(timer);
+        if(!r.ok){ throw new Error("HTTP " + r.status); }
+        return asJson ? r.json() : r.text();
+      }).catch(function(e){ clearTimeout(timer); return attempt(); });
+    }
+    return attempt();
+  }
+  var stage = document.getElementById("stage");
+  var fill  = document.getElementById("fill");
+  var pct   = document.getElementById("pct");
+  var errBox= document.getElementById("err");
 
   function fail(msg){
     stage.textContent = "加载失败";
     errBox.style.display = "block";
     errBox.innerHTML = msg;
   }
-  function paint(){
-    var p = Math.min(100, Math.floor(got / TOTAL * 100));
-    if(p < 0){ p = 0; }
+  function setProgress(done, total){
+    var p = Math.round(done / total * 100);
     fill.style.width = p + "%";
-    pct.textContent = p + "%  \u00b7  " + (got/1048576).toFixed(1) + " / " + (TOTAL/1048576).toFixed(1) + " MB"
-      + (cachedCnt ? "\uff08\u672c\u673a\u5df2\u7f13\u5b58 " + cachedCnt + "/" + PARTS.length + " \u7247\uff09" : "");
+    pct.textContent = p + "%（" + done + "/" + total + "）";
   }
-  function keyOf(name){ return new URL(DIR + name, location.href).href.split("?")[0]; }
-  function readCache(name){
-    if(!window.caches){ return Promise.resolve(null); }
-    return caches.open(CACHE).then(function(c){ return c.match(keyOf(name)); })
-      .then(function(r){ return r ? r.text() : null; }).catch(function(){ return null; });
-  }
-  function writeCache(name, text){
-    if(!window.caches){ return Promise.resolve(); }
-    return caches.open(CACHE).then(function(c){
-      return c.put(keyOf(name), new Response(text, {headers:{"Content-Type":"text/plain;charset=utf-8"}}));
-    }).catch(function(){});
-  }
-  function fetchPart(name){
-    var idx = 0;
-    function attempt(){
-      if(idx >= SOURCES.length){ return Promise.reject(new Error("\u7ebf\u8def\u5168\u90e8\u5931\u8d25\uff1a" + name)); }
-      var base = SOURCES[idx++] || DIR;
-      stage.textContent = "\u6b63\u5728\u4e0b\u8f7d\u6e38\u620f\u8d44\u6e90\u2026";
-      return fetch(base + name, {cache: "default"}).then(function(r){
-        if(!r.ok || !r.body){ throw new Error("HTTP " + r.status); }
-        var reader = r.body.getReader(), dec = new TextDecoder("utf-8"), texts = [];
-        function pump(){
-          return reader.read().then(function(res){
-            if(res.done){ texts.push(dec.decode()); return texts.join(""); }
-            got += res.value.length;
-            paint();
-            texts.push(dec.decode(res.value, {stream: true}));
-            return pump();
-          });
-        }
-        return pump();
-      }).catch(function(){ return attempt(); });
-    }
-    return attempt();
-  }
+
   function start(){
-    var t0 = Date.now();
-    stage.textContent = "\u6b63\u5728\u68c0\u67e5\u672c\u673a\u7f13\u5b58\u2026";
-    Promise.all(PARTS.map(function(name){
-      return readCache(name).then(function(hit){
-        if(hit !== null){ got += hit.length; cachedCnt++; paint(); return hit; }
-        return fetchPart(name).then(function(t){ writeCache(name, t); return t; });
+    fetchRes("manifest.json", true).then(function(manifest){
+      var parts = manifest.parts.map(function(p){ return p.name; });
+      var chain = Promise.resolve("");
+      parts.forEach(function(name, i){
+        chain = chain.then(function(html){
+          stage.textContent = "正在下载游戏资源 " + (i+1) + "/" + parts.length + "…";
+          return fetchRes(name, false).then(function(t){
+            setProgress(i+1, parts.length);
+            return html + t;
+          });
+        });
       });
-    })).then(function(arr){
-      got = TOTAL; paint();
-      stage.textContent = "\u6b63\u5728\u7ec4\u88c5\u5ba2\u6237\u7aef\u2026";
-      var html = arr.join("");
-      if(html.indexOf("<!DOCTYPE html>") !== 0 && html.indexOf("<") !== 0){
-        throw new Error("\u7ec4\u88c5\u7ed3\u679c\u5f02\u5e38\uff1a\u5206\u7247\u5185\u5bb9\u4e0d\u5b8c\u6574");
-      }
-      var url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
-      var wait = Math.max(0, 800 - (Date.now() - t0));
-      setTimeout(function(){ stage.textContent = "\u6b63\u5728\u542f\u52a8\u6e38\u620f\u2026"; location.replace(url); }, wait);
+      return chain.then(function(html){
+        stage.textContent = "正在组装客户端…";
+        if(html.indexOf("<!DOCTYPE html>") !== 0 && html.indexOf("<") !== 0){
+          throw new Error("组装结果异常：分片内容不完整");
+        }
+        var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+        var url = URL.createObjectURL(blob);
+        stage.textContent = "正在启动游戏…";
+        location.replace(url);
+      });
     }).catch(function(e){
-      fail("\u8d44\u6e90\u52a0\u8f7d\u5931\u8d25\uff1a" + (e && e.message ? e.message : e) +
-        "<br>\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u5237\u65b0\u672c\u9875\u91cd\u8bd5\u3002");
+      fail("资源加载失败：" + (e && e.message ? e.message : e) +
+        "<br>请检查网络后刷新页面重试；若反复失败，可使用本地文件夹双击 <b>index.html</b> 玩离线版。");
     });
   }
   start();
