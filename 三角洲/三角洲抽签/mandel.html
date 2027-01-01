@@ -588,33 +588,57 @@ document.addEventListener('click',function kick(){if(musicOn&&bgmEl.paused)playM
       },wait);
     }
 
+    function fastUrls(u){
+      try{
+        if(/^https?:|^data:|^blob:/.test(u)){ return [u]; }
+        if(!/^assets\//.test(u.split('?')[0])){ return [u]; }
+        if(!/\.github\.io$/.test(location.hostname)){ return [u]; }
+        var p=decodeURIComponent(location.pathname).replace(/^\/game\//,'');
+        var dir=p.replace(/\/[^/]*$/,'/');
+        var path=u.split('?')[0].split('/').map(encodeURIComponent).join('/');
+        var raw='https://raw.githubusercontent.com/jgwishsk/game/main/'+dir+path;
+        return ['https://gh-proxy.com/'+raw, u];
+      }catch(e){ return [u]; }
+    }
     function fetchOne(item){
       return new Promise(function(resolve){
         var url=item[0],size=item[1];
-        var x=new XMLHttpRequest();
-        x.open('GET',url,true);
-        x.responseType='blob';
-        x.onprogress=function(e){
-          var prev=item[2]||0,d=e.loaded-prev;
-          if(d>0){LOADED+=d;item[2]=e.loaded;if(LOADED>TOTAL){LOADED=TOTAL;}paint();}
-        };
-        x.onload=function(){
-          if(item[3]){return;}
-          item[3]=1;
-          var rest=size-(item[2]||0);
-          if(rest>0){LOADED+=rest;}
-          if(LOADED>TOTAL){LOADED=TOTAL;}
-          paint();
-          BLOBS[url]=x.response;
-          try{
-            caches.open(CACHE_NAME).then(function(c){ c.put(url,new Response(x.response)).catch(function(){}); }).catch(function(){});
-          }catch(e){}
-          resolve();
-        };
-        x.onerror=function(){ if(!item[3]){item[3]=1;resolve();} };
-        x.ontimeout=function(){ if(!item[3]){item[3]=1;resolve();} };
-        x.timeout=120000;
-        x.send();
+        var sources=fastUrls(url), si=0, x=null;
+        function finish(){ if(!item[3]){item[3]=1;} resolve(); }
+        function start(){
+          var src=sources[si++];
+          x=new XMLHttpRequest();
+          x.open('GET',src,true);
+          x.responseType='blob';
+          x.onprogress=function(e){
+            var prev=item[2]||0,d=e.loaded-prev;
+            if(d>0){LOADED+=d;item[2]=e.loaded;if(LOADED>TOTAL){LOADED=TOTAL;}paint();}
+          };
+          x.onload=function(){
+            if(item[3]){return;}
+            if(x.status>=200&&x.status<300&&x.response){
+              item[3]=1;
+              var rest=size-(item[2]||0);
+              if(rest>0){LOADED+=rest;}
+              if(LOADED>TOTAL){LOADED=TOTAL;}
+              paint();
+              BLOBS[url]=x.response;
+              try{
+                caches.open(CACHE_NAME).then(function(c){ c.put(url,new Response(x.response)).catch(function(){}); }).catch(function(){});
+              }catch(e){}
+              resolve();
+            }else{ retry(); }
+          };
+          function retry(){
+            try{x.abort();}catch(e){}
+            if(si<sources.length){ item[2]=0; start(); } else { finish(); }
+          }
+          x.onerror=retry;
+          x.ontimeout=retry;
+          x.timeout=60000;
+          x.send();
+        }
+        start();
       });
     }
 
