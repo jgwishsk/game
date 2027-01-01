@@ -13,16 +13,16 @@
    skill:'磁吸炸弹',key:'Q',cd:15,price:0,hp:20,armor:20,dmg:1.05,
    desc:'左键投出磁吸炸弹；准星压住敌人可吸附其身，1.1 秒后起爆并波及周边。'},
   {id:'uluru',name:'乌鲁鲁',tag:'工程 · 燃烧弹',art:'assets/operators/team-uluru.webp',
-   skill:'燃烧弹',key:'Q',cd:15,price:2500,hp:40,armor:30,dmg:1,
+   skill:'燃烧弹',key:'Q',cd:15,price:100000,hp:40,armor:30,dmg:1,
    desc:'左键把燃烧弹扔到准星位置，落地三段火墙，站进去的敌兵持续被烧倒。'},
   {id:'luna',name:'露娜',tag:'侦察 · 电箭',art:'assets/operators/cast-luna.webp',
-   skill:'电箭',key:'Q',cd:15,price:4000,hp:0,armor:10,dmg:1.1,
+   skill:'电箭',key:'Q',cd:15,price:1000000,hp:0,armor:10,dmg:1.1,
    desc:'左键射出电箭，命中点两段放电，范围内敌兵连续麻痹倒地。'},
   {id:'shepherd',name:'牧羊人（老黑）',tag:'重装 · 高爆手雷',art:'assets/operators/field-shepherd.webp',
-   skill:'高爆手雷',key:'Q',cd:15,price:3000,hp:50,armor:40,dmg:1,
+   skill:'高爆手雷',key:'Q',cd:15,price:200000,hp:50,armor:40,dmg:1,
    desc:'高爆手雷沿抛物线飞向目标，可贴到敌人身上，延时起爆后冲击波大范围清扫。'},
   {id:'stinger',name:'蜂医',tag:'支援 · 激素注射',art:'assets/operators/field-stinger.webp',
-   skill:'激素针',key:'Q',cd:15,price:3500,hp:30,armor:15,dmg:.95,
+   skill:'激素针',key:'Q',cd:15,price:300000,hp:30,armor:15,dmg:.95,
    desc:'抬起给自己扎一针激素，立即恢复生命与护甲，短时间内持续回血。'}
  ];
  const ownedKey='exec-toy-operators-v1';

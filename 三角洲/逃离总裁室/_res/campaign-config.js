@@ -2,14 +2,14 @@ window.BRIDGE_CAMPAIGN={
  storageKey:'exec-toy-campaign-v1', recovery:1.3, reveal:.28, extraction:6, breather:2, spawnGap:1.05,
  waveTarget:20,
  continuous:{firstWave:.6,firstReinforcement:3,interval:7.5,minInterval:4,heatEvery:40,maxHeat:6,baseCap:4,maxCap:7,queueLimit:10,refillDelay:.65,approachBoost:1.4,boxLimit:24,targetReturn:6},
- supply:{med:{time:2.6,amount:45},repair:{time:2.2,amount:30},limit:6},
+ supply:{med:{time:2.6,amount:45},repair:{time:2.2,amount:30},limit:30},
  upgrades:[
- {id:'pack',name:'背包扩容',cap:Infinity,step:2,cost:1000,effect:'每级 +2 格背包，无上限'},
- {id:'health',name:'体能训练',cap:5,base:100,step:10,cost:1000,effect:'每级初始生命 +10，上限 150'},
- {id:'armor',name:'初始护甲',cap:4,base:60,step:10,cost:1000,effect:'每级初始护甲 +10，上限 100'},
- {id:'meds',name:'医疗储备',cap:Infinity,step:1,cost:1000,effect:'每级多带 1 个医疗包，无上限'},
- {id:'weapon',name:'战术装填',cap:5,step:.10,cost:1000,effect:'每级缩短 10% 换弹时间，最多 −50%'},
- {id:'skill',name:'技能训练',cap:5,step:.10,cost:1000,effect:'每级冷却缩短 10%，最多 −50%'}
+ {id:'pack',name:'背包扩容',cap:Infinity,step:2,cost:100000,effect:'每级 +2 格背包，无上限'},
+ {id:'health',name:'体能训练',cap:5,base:100,step:10,cost:100000,effect:'每级初始生命 +10，上限 150'},
+ {id:'armor',name:'初始护甲',cap:4,base:60,step:10,cost:100000,effect:'每级初始护甲 +10，上限 100'},
+ {id:'meds',name:'医疗储备',cap:Infinity,step:1,cost:100000,effect:'每级多带 1 个医疗包，无上限'},
+ {id:'weapon',name:'战术装填',cap:5,step:.10,cost:100000,effect:'每级缩短 10% 换弹时间，最多 −50%'},
+ {id:'skill',name:'技能训练',cap:5,step:.10,cost:100000,effect:'每级冷却缩短 10%，最多 −50%'}
  ],
  chapters:[
  {title:'突破封锁',intro:'击倒两名巡逻兵，瞄准金色菱形按 F 回收通行证。',objective:'击败巡逻队并取得通行证',tasks:['pass'],kills:2,value:0,bonus:600,
