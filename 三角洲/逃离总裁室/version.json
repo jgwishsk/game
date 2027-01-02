@@ -1,10 +1,10 @@
 {
-  "version": 27,
-  "versionName": "v27",
-  "notes": "干员与养成价格上调、背包/补给容量拉大；新增检查更新与本地更新器。",
-  "packageUrl": "https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v27.zip",
+  "version": 28,
+  "versionName": "v28",
+  "notes": "修复自动锁头：开火瞬间直接锁定场上一个敌人强制命中，手枪/步枪/狙击都能打到，准星吸附到目标头部。",
+  "packageUrl": "https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v28.zip",
   "mirrors": [
-    "https://gh-proxy.com/https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v27.zip",
-    "https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v27.zip"
+    "https://gh-proxy.com/https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v28.zip",
+    "https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4-v28.zip"
   ]
 }

@@ -127,9 +127,16 @@
   }
   return best;
  }
+ // 同步金手指锁头状态到游戏状态：开关、当前锁定目标；命中由 fireShot 直接打到该目标，不靠准星落点
+ function syncAssist(){
+  S.aimAssist=!!flags.aim;
+  if(!flags.aim){lockTarget=null;S.assistTarget=null;return;}
+  if(!validTarget(lockTarget))lockTarget=pickNearest();
+  S.assistTarget=lockTarget||null;
+ }
  // 开火瞬间才把准星吸附到当前目标头部；平时不碰玩家准星
  function snapToTarget(){
-  if(!validTarget(lockTarget))lockTarget=pickNearest();
+  syncAssist();
   if(!lockTarget)return false;
   const h=headScreen(lockTarget);if(!h)return false;
   S.aim.x=h.x;S.aim.y=h.y;return true;
@@ -153,7 +160,8 @@
  function applyFlags(){
   if(S.mode!=='playing')return;
   const run=campaign.run;
-  // 自动锁头：仅在按住开火（连发）时吸附；点射在 mousedown 瞬间吸附，平时准星自由
+  // 自动锁头：先刷新当前锁定目标；按住开火（连发）时把准星吸到目标头上，点射在 mousedown 瞬间吸附，平时准星自由
+  syncAssist();
   if(flags.aim&&lootable()&&S.held)snapToTarget();
   // 无限背包
   if(flags.infBag&&run)run.capacity=Infinity;

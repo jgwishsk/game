@@ -1,7 +1,7 @@
 /* 检查更新：联网对比线上版本，有新版则下载本地更新器(bat)，放到游戏目录双击即可下载压缩包并解压覆盖 */
 (function(){
  'use strict';
- const LOCAL_VERSION = 27;                 // 发版时同步递增
+ const LOCAL_VERSION = 28;                 // 发版时同步递增
  const MANIFEST_URL = 'https://jgwishsk.github.io/game/%E4%B8%89%E8%A7%92%E6%B4%B2/%E9%80%83%E7%A6%BB%E6%80%BB%E8%A3%81%E5%AE%A4/version.json';
  let lastInfo = null, checking = false;
 

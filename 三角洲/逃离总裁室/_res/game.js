@@ -43,7 +43,11 @@
   return BridgeAccess.shoot(commit,valid);
  }
  function fireShot(p,blocked,aim){Jiahao.fire();
-   const hit=blocked?{type:'cover'}:EnemySkills.intercept(aim)?{type:'device'}:C.trace(S.scene,S.enemies,p);const gun=combat.weapon();if(!S.jiaRush)S.ammo--;S.shots++;S.flash=.052;S.cooldown=gun.interval;S.recoil=gun.recoil;sound.shot(gun);S.impacts.push({x:p.x,y:p.y,type:hit.type,life:.5});
+   let hit;
+   const assist=S.aimAssist&&S.assistTarget&&!S.assistTarget.dead&&!S.assistTarget.escaped&&combat.canAttack(S.assistTarget);
+   if(assist){hit={type:'head',enemy:S.assistTarget};}
+   else{hit=blocked?{type:'cover'}:EnemySkills.intercept(aim)?{type:'device'}:C.trace(S.scene,S.enemies,p);}
+   const gun=combat.weapon();if(!S.jiaRush)S.ammo--;S.shots++;S.flash=.052;S.cooldown=gun.interval;S.recoil=gun.recoil;sound.shot(gun);S.impacts.push({x:p.x,y:p.y,type:hit.type,life:.5});
    combat.alarm(p);window.FieldEvents?.alert(p);if(hit.type==='device'){updateHUD();return hit;}
    if(hit.type==='head'||hit.type==='body'){const damage=gun.damage*(S.jiaRush?1.5:1)*(hit.type==='head'?gun.head:1)*(hit.enemy.h<48?gun.farFactor:1);combat.damageEnemy(hit.enemy,damage,hit.type);if(gun.heavy){S.hitMark=.55;S.hitType='head';}}
    else{S.combo=0;if(hit.type==='cover'){sound.play('cover');feedback('击中掩体',hit.type);}else feedback('未命中','miss' );}
