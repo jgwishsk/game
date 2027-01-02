@@ -158,7 +158,7 @@
  }
 
  function applyFlags(){
-  if(S.mode!=='playing')return;
+  if(S.mode!=='playing'){ S.aimAssist=false; S.assistTarget=null; return; }
   const run=campaign.run;
   // 自动锁头：先刷新当前锁定目标；按住开火（连发）时把准星吸到目标头上，点射在 mousedown 瞬间吸附，平时准星自由
   syncAssist();
